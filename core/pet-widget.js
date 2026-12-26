@@ -63,7 +63,9 @@
     todos: [],
     usageSyncEnabled: true,
     contextAlertEnabled: true,
+    contextAlertWarnPct: 80,
     quotaAlertEnabled: true,
+    quotaAlertLowPct: 20,
     cacheAlertEnabled: true,
     restReminderEnabled: true,
     restIntervalMin: 45,
@@ -907,7 +909,9 @@
   }
 
   async function playSound(name) {
-    if (!prefs.soundEnabled || prefs.dndMode || prefs.quietMode || !name) return;
+    const rawVol = Number(prefs.soundVolume);
+    const vol = Number.isFinite(rawVol) ? Math.max(0, Math.min(1, rawVol)) : 0.32;
+    if (!prefs.soundEnabled || prefs.dndMode || prefs.quietMode || !name || vol <= 0) return;
     const fallbackMap = {
       nya: () => playSynthTone(580, 860, 0.11, 'sine', 0.24),
       nom: () => playSynthTone(380, 520, 0.09, 'triangle', 0.22),
@@ -945,7 +949,7 @@
       const src = ctx.createBufferSource();
       const gain = ctx.createGain();
       src.buffer = buf;
-      gain.gain.value = Math.max(0.02, Math.min(1, Number(prefs.soundVolume) || 0.32));
+      gain.gain.value = vol;
       src.connect(gain);
       gain.connect(ctx.destination);
       src.start(0);
@@ -1727,7 +1731,8 @@
         line-height: 1.3;
         color: var(--md-sys-color-on-surface);
       }
-      .agp-affinity-pill {
+      .agp-affinity-pill,
+      .agp-count-pill {
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -1739,6 +1744,10 @@
         font-size: 11px;
         font-weight: 500;
         font-variant-numeric: tabular-nums;
+      }
+      .agp-count-pill {
+        height: 20px;
+        padding: 0 7px;
       }
       .agp-m-close {
         border: none;
@@ -1818,11 +1827,67 @@
         flex-shrink: 0;
       }
       .agp-m-section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-size: 11px;
         font-weight: 500;
         color: var(--md-sys-color-on-surface-variant);
         letter-spacing: 0.03em;
         margin-top: 2px;
+      }
+      .agp-setting-block {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 2px 0;
+      }
+      .agp-row-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+      }
+      .agp-num-field {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: 26px;
+        padding: 0 7px;
+        border-radius: 8px;
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container);
+        transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-num-field:focus-within {
+        border-color: var(--md-sys-color-primary);
+        outline: 1px solid var(--md-sys-color-primary);
+      }
+      .agp-num-input {
+        width: 34px;
+        border: none;
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        outline: none;
+        padding: 0;
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      .agp-num-input::-webkit-inner-spin-button,
+      .agp-num-input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .agp-num-unit {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant);
+        user-select: none;
       }
       .agp-m-divider {
         height: 1px;
@@ -1948,6 +2013,9 @@
         padding: 3px 2px;
       }
       .agp-switch-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-size: 12.5px;
         font-weight: 400;
         color: var(--md-sys-color-on-surface);
@@ -3563,22 +3631,25 @@
     }
 
     // 6 级优先级短路评估，每轮最多触发最高优先级一条
+    const ctxWarnPct = Number.isFinite(Number(prefs.contextAlertWarnPct)) ? Number(prefs.contextAlertWarnPct) : 80;
+    const quotaLowPct = Number.isFinite(Number(prefs.quotaAlertLowPct)) ? Number(prefs.quotaAlertLowPct) : 20;
     let alertEvt = null;
 
     if (prefs.quotaAlertEnabled) {
       const qPeek = bridgeApi.evaluateQuotaAlert(
         { pools: { ...(usageQuotaAlertState.pools || {}) } },
         norm.quota,
+        quotaLowPct,
       );
       if (qPeek && (qPeek.level === 'zero' || qPeek.level === 'empty')) {
-        alertEvt = bridgeApi.evaluateQuotaAlert(usageQuotaAlertState, norm.quota);
+        alertEvt = bridgeApi.evaluateQuotaAlert(usageQuotaAlertState, norm.quota, quotaLowPct);
       }
     }
 
     if (!alertEvt && prefs.contextAlertEnabled) {
-      const cPeek = bridgeApi.evaluateContextAlert({ ...usageContextAlertState }, norm.context, norm.cascadeId);
+      const cPeek = bridgeApi.evaluateContextAlert({ ...usageContextAlertState }, norm.context, norm.cascadeId, ctxWarnPct);
       if (cPeek && cPeek.level === 'critical') {
-        alertEvt = bridgeApi.evaluateContextAlert(usageContextAlertState, norm.context, norm.cascadeId);
+        alertEvt = bridgeApi.evaluateContextAlert(usageContextAlertState, norm.context, norm.cascadeId, ctxWarnPct);
       }
     }
 
@@ -3587,11 +3658,11 @@
     }
 
     if (!alertEvt && prefs.contextAlertEnabled) {
-      alertEvt = bridgeApi.evaluateContextAlert(usageContextAlertState, norm.context, norm.cascadeId);
+      alertEvt = bridgeApi.evaluateContextAlert(usageContextAlertState, norm.context, norm.cascadeId, ctxWarnPct);
     }
 
     if (!alertEvt && prefs.quotaAlertEnabled) {
-      alertEvt = bridgeApi.evaluateQuotaAlert(usageQuotaAlertState, norm.quota);
+      alertEvt = bridgeApi.evaluateQuotaAlert(usageQuotaAlertState, norm.quota, quotaLowPct);
     }
 
     if (!alertEvt && prefs.restReminderEnabled && !isActive) {
@@ -3689,12 +3760,23 @@
       .replace(/"/g, '&quot;');
   }
 
-  function buildMdSwitchRow(optKey, labelText, checked) {
+  function buildMdSwitchRow(optKey, labelText, checked, badgeCount = null) {
+    const badgeHtml = badgeCount !== null && badgeCount !== undefined
+      ? `<span class="agp-count-pill">${escHtml(badgeCount)}</span>`
+      : '';
     return `
       <label class="agp-switch-row">
-        <span class="agp-switch-label">${escHtml(labelText)}</span>
+        <span class="agp-switch-label"><span>${escHtml(labelText)}</span>${badgeHtml}</span>
         <input type="checkbox" role="switch" class="agp-md-switch" data-agp-opt="${escHtml(optKey)}" ${checked ? 'checked' : ''} />
       </label>`;
+  }
+
+  function buildMdNumField(optKey, value, min, max, unit) {
+    return `
+      <span class="agp-num-field">
+        <input type="number" class="agp-num-input" data-agp-num="${escHtml(optKey)}" min="${min}" max="${max}" value="${escHtml(value)}" />
+        <span class="agp-num-unit">${escHtml(unit)}</span>
+      </span>`;
   }
 
   function renderStudioTabInto(body, tabName, rerender) {
@@ -3728,19 +3810,23 @@
           </div>`;
       }).join('');
 
+      const randSec = Math.max(10, Math.min(600, Math.round(Number(prefs.randomIntervalSec) || 48)));
       body.innerHTML = `
-        ${buildMdSwitchRow('random', t(`启用随机动作 ${enabledCount}`, `Random idle actions ${enabledCount}`), prefs.randomEnabled)}
-        ${buildMdSwitchRow('randomAll', t(`全量已有动画自动纳入 ${totalReady}`, `Include all available clips ${totalReady}`), isAllMode)}
+        ${buildMdSwitchRow('random', t('启用随机动作', 'Random idle actions'), prefs.randomEnabled, enabledCount)}
+        ${buildMdSwitchRow('randomAll', t('全量已有动画自动纳入', 'Include all available clips'), isAllMode, totalReady)}
         ${buildMdSwitchRow('roam', t('允许移动与巡游动作', 'Allow roam animations'), prefs.roamEnabled && !prefs.fixedMode)}
 
-        <div class="agp-m-row">
-          <span class="agp-m-section-label">${escHtml(t('随机触发间隔', 'Trigger Interval'))}</span>
-          <div class="agp-seg-group" role="group">
+        <div class="agp-setting-block">
+          <div class="agp-m-row">
+            <span class="agp-switch-label">${escHtml(t('随机触发间隔', 'Trigger Interval'))}</span>
+            ${buildMdNumField('randomInterval', randSec, 10, 600, 's')}
+          </div>
+          <div class="agp-seg-group is-full" role="group">
             ${[
               [25, '25s'],
               [48, '48s'],
               [105, '105s'],
-            ].map(([sec, label]) => `<button type="button" class="agp-seg-btn ${prefs.randomIntervalSec === sec ? 'active' : ''}" data-interval="${sec}">${label}</button>`).join('')}
+            ].map(([sec, label]) => `<button type="button" class="agp-seg-btn ${randSec === sec ? 'active' : ''}" data-interval="${sec}">${label}</button>`).join('')}
           </div>
         </div>
 
@@ -3775,6 +3861,13 @@
           savePrefs();
           rerender();
         });
+      });
+      body.querySelector('[data-agp-num="randomInterval"]')?.addEventListener('change', (e) => {
+        const val = Math.max(10, Math.min(600, Math.round(Number(e.target.value) || 48)));
+        prefs.randomIntervalSec = val;
+        nextRandomAt = Date.now() + val * 1000;
+        savePrefs();
+        rerender();
       });
       body.querySelectorAll('[data-cat-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3831,7 +3924,7 @@
         </div>
 
         <div class="agp-m-divider"></div>
-        <div class="agp-m-section-label">${escHtml(t(`动画点播 ${totalReady}`, `Animations ${totalReady}`))}</div>
+        <div class="agp-m-section-label"><span>${escHtml(t('动画点播', 'Animations'))}</span><span class="agp-count-pill">${totalReady}</span></div>
         <div class="agp-m-chip-bar">${buildCatChips()}</div>
         <div class="agp-btn-grid" style="max-height:220px;overflow-y:auto;">${gridBtns}</div>
 
@@ -3887,8 +3980,11 @@
     }
 
     // Tab 3: 联动与外观
-    const restVal = Number(prefs.restIntervalMin) || 45;
-    const reportHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Number(prefs.dailyReportHour) : 21;
+    const ctxWarnVal = Math.max(50, Math.min(95, Math.round(Number(prefs.contextAlertWarnPct) || 80)));
+    const quotaLowVal = Math.max(5, Math.min(50, Math.round(Number(prefs.quotaAlertLowPct) || 20)));
+    const restVal = Math.max(20, Math.min(180, Math.round(Number(prefs.restIntervalMin) || 45)));
+    const reportHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Math.max(0, Math.min(23, Math.round(Number(prefs.dailyReportHour)))) : 21;
+    const volPct = Math.max(0, Math.min(100, Math.round((Number.isFinite(Number(prefs.soundVolume)) ? Number(prefs.soundVolume) : 0.32) * 100)));
     const festChips = [
       { id: 'auto', label: t('自动', 'Auto') },
       ...Object.values(FESTIVALS).map((f) => ({ id: f.id, label: isZh() ? f.zh : f.en })),
@@ -3897,20 +3993,42 @@
     body.innerHTML = `
       <div class="agp-m-section-label">${escHtml(t('Usage 联动', 'Usage Monitor Sync'))}</div>
       ${buildMdSwitchRow('usageSync', t('后台同步与主动提醒', 'Background sync & alerts'), prefs.usageSyncEnabled !== false)}
-      ${buildMdSwitchRow('ctxAlert', t('上下文快满提醒', 'Context window alerts'), prefs.contextAlertEnabled !== false)}
-      ${buildMdSwitchRow('quotaAlert', t('额度偏低提醒', 'Quota low alerts'), prefs.quotaAlertEnabled !== false)}
+
+      <div class="agp-switch-row">
+        <span class="agp-switch-label">${escHtml(t('上下文快满提醒', 'Context window alerts'))}</span>
+        <span class="agp-row-controls">
+          ${buildMdNumField('ctxWarnPct', ctxWarnVal, 50, 95, '%')}
+          <input type="checkbox" role="switch" class="agp-md-switch" data-agp-opt="ctxAlert" ${prefs.contextAlertEnabled !== false ? 'checked' : ''} />
+        </span>
+      </div>
+
+      <div class="agp-switch-row">
+        <span class="agp-switch-label">${escHtml(t('额度偏低提醒', 'Quota low alerts'))}</span>
+        <span class="agp-row-controls">
+          ${buildMdNumField('quotaLowPct', quotaLowVal, 5, 50, '%')}
+          <input type="checkbox" role="switch" class="agp-md-switch" data-agp-opt="quotaAlert" ${prefs.quotaAlertEnabled !== false ? 'checked' : ''} />
+        </span>
+      </div>
+
       ${buildMdSwitchRow('cacheAlert', t('Prompt Cache 临期提醒', 'Prompt Cache expiry alerts'), prefs.cacheAlertEnabled !== false)}
       ${buildMdSwitchRow('restAlert', t('连续工作休息提醒', 'Continuous work break reminder'), prefs.restReminderEnabled !== false)}
-      <div class="agp-m-row">
-        <span class="agp-m-section-label">${escHtml(t('休息提醒间隔', 'Rest Interval'))}</span>
-        <div class="agp-seg-group" role="group">
+      <div class="agp-setting-block">
+        <div class="agp-m-row">
+          <span class="agp-switch-label">${escHtml(t('休息提醒间隔', 'Rest Interval'))}</span>
+          ${buildMdNumField('restInterval', restVal, 20, 180, 'm')}
+        </div>
+        <div class="agp-seg-group is-full" role="group">
           ${[30, 45, 60, 90].map((m) => `<button type="button" class="agp-seg-btn ${restVal === m ? 'active' : ''}" data-rest-min="${m}">${m}m</button>`).join('')}
         </div>
       </div>
+
       ${buildMdSwitchRow('dailyReport', t('每日晚间战报', 'Evening daily report'), prefs.dailyReportEnabled !== false)}
-      <div class="agp-m-row">
-        <span class="agp-m-section-label">${escHtml(t('战报播报时间', 'Report Hour'))}</span>
-        <div class="agp-seg-group" role="group">
+      <div class="agp-setting-block">
+        <div class="agp-m-row">
+          <span class="agp-switch-label">${escHtml(t('战报播报时间', 'Report Hour'))}</span>
+          ${buildMdNumField('reportHour', reportHour, 0, 23, t('时', 'h'))}
+        </div>
+        <div class="agp-seg-group is-full" role="group">
           ${[20, 21, 22].map((h) => `<button type="button" class="agp-seg-btn ${reportHour === h ? 'active' : ''}" data-report-hour="${h}">${h}:00</button>`).join('')}
         </div>
       </div>
@@ -3951,9 +4069,9 @@
       <div class="agp-range-box">
         <div class="agp-m-row">
           <span class="agp-switch-label">${escHtml(t('音效音量', 'Sound Volume'))}</span>
-          <span class="agp-m-value" data-agp-val="vol">${Math.round((prefs.soundVolume ?? 0.32) * 100)}%</span>
+          <span class="agp-m-value" data-agp-val="vol">${volPct}%</span>
         </div>
-        <input type="range" data-agp-opt="vol" min="5" max="100" step="5" value="${Math.round((prefs.soundVolume ?? 0.32) * 100)}" />
+        <input type="range" data-agp-opt="vol" min="0" max="100" step="5" value="${volPct}" />
       </div>
 
       <div class="agp-m-section-label">${escHtml(t('节日装扮', 'Seasonal Style'))}</div>
@@ -3970,9 +4088,19 @@
       prefs.contextAlertEnabled = !!e.target.checked;
       savePrefs();
     });
+    body.querySelector('[data-agp-num="ctxWarnPct"]')?.addEventListener('change', (e) => {
+      prefs.contextAlertWarnPct = Math.max(50, Math.min(95, Math.round(Number(e.target.value) || 80)));
+      savePrefs();
+      rerender();
+    });
     body.querySelector('[data-agp-opt="quotaAlert"]')?.addEventListener('change', (e) => {
       prefs.quotaAlertEnabled = !!e.target.checked;
       savePrefs();
+    });
+    body.querySelector('[data-agp-num="quotaLowPct"]')?.addEventListener('change', (e) => {
+      prefs.quotaAlertLowPct = Math.max(5, Math.min(50, Math.round(Number(e.target.value) || 20)));
+      savePrefs();
+      rerender();
     });
     body.querySelector('[data-agp-opt="cacheAlert"]')?.addEventListener('change', (e) => {
       prefs.cacheAlertEnabled = !!e.target.checked;
@@ -3990,6 +4118,11 @@
         rerender();
       });
     });
+    body.querySelector('[data-agp-num="restInterval"]')?.addEventListener('change', (e) => {
+      prefs.restIntervalMin = Math.max(20, Math.min(180, Math.round(Number(e.target.value) || 45)));
+      savePrefs();
+      rerender();
+    });
     body.querySelector('[data-agp-opt="dailyReport"]')?.addEventListener('change', (e) => {
       prefs.dailyReportEnabled = !!e.target.checked;
       savePrefs();
@@ -4000,6 +4133,12 @@
         savePrefs();
         rerender();
       });
+    });
+    body.querySelector('[data-agp-num="reportHour"]')?.addEventListener('change', (e) => {
+      const n = Number(e.target.value);
+      prefs.dailyReportHour = Number.isFinite(n) ? Math.max(0, Math.min(23, Math.round(n))) : 21;
+      savePrefs();
+      rerender();
     });
     body.querySelector('[data-agp-opt="themeSync"]')?.addEventListener('change', (e) => {
       prefs.themeSyncEnabled = !!e.target.checked;
@@ -4048,7 +4187,7 @@
     const volInput = body.querySelector('[data-agp-opt="vol"]');
     const volVal = body.querySelector('[data-agp-val="vol"]');
     volInput?.addEventListener('input', () => {
-      prefs.soundVolume = Math.max(0.05, Math.min(1, Number(volInput.value) / 100));
+      prefs.soundVolume = Math.max(0, Math.min(1, Number(volInput.value) / 100));
       if (volVal) volVal.textContent = `${Math.round(prefs.soundVolume * 100)}%`;
       savePrefs();
     });

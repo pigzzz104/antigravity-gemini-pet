@@ -296,7 +296,7 @@
     };
   }
 
-  function evaluateContextAlert(state, ctx, cascadeId) {
+  function evaluateContextAlert(state, ctx, cascadeId, warnPct = 80) {
     if (!state || typeof state !== 'object') return null;
     const cid = String(cascadeId || '');
     if (state.cascadeId !== cid) {
@@ -305,11 +305,14 @@
     }
     const usedPct = safeNum(ctx?.usedPct);
     if (usedPct === null) return null;
-    if (usedPct < 75) {
+    const warnThreshold = Math.max(50, Math.min(95, Math.round(safeNum(warnPct) ?? 80)));
+    const critThreshold = warnThreshold >= 90 ? Math.min(98, warnThreshold + 5) : Math.min(98, Math.max(90, warnThreshold + 10));
+    const resetBelow = Math.max(0, warnThreshold - 5);
+    if (usedPct < resetBelow) {
       state.level = 0;
       return null;
     }
-    const nextLevel = usedPct >= 90 ? 2 : (usedPct >= 80 ? 1 : 0);
+    const nextLevel = usedPct >= critThreshold ? 2 : (usedPct >= warnThreshold ? 1 : 0);
     if (nextLevel <= (state.level || 0)) return null;
     state.level = nextLevel;
     return {
@@ -320,7 +323,7 @@
     };
   }
 
-  function evaluateQuotaAlert(state, quota) {
+  function evaluateQuotaAlert(state, quota, lowPct = 20) {
     if (!state || typeof state !== 'object' || !quota || typeof quota !== 'object') return null;
     if (!state.pools || typeof state.pools !== 'object') state.pools = {};
     let minPct = safeNum(quota.minRemainingPct);
@@ -331,11 +334,14 @@
     if (minPct === null) return null;
     const poolKey = String(quota.poolKey || quota.poolLabel || 'default');
     const poolLabel = String(quota.poolLabel || poolKey);
-    if (minPct > 25) {
+    const lowThreshold = Math.max(5, Math.min(50, Math.round(safeNum(lowPct) ?? 20)));
+    const emptyThreshold = Math.min(10, Math.max(1, Math.floor(lowThreshold / 2)));
+    const resetAbove = Math.min(99, lowThreshold + 5);
+    if (minPct > resetAbove) {
       state.pools[poolKey] = 0;
       return null;
     }
-    const nextLevel = minPct <= 0 ? 3 : (minPct <= 10 ? 2 : (minPct <= 20 ? 1 : 0));
+    const nextLevel = minPct <= 0 ? 3 : (minPct <= emptyThreshold ? 2 : (minPct <= lowThreshold ? 1 : 0));
     const prevLevel = state.pools[poolKey] || 0;
     if (nextLevel <= prevLevel) return null;
     state.pools[poolKey] = nextLevel;

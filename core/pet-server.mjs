@@ -92,6 +92,14 @@ export function sanitizePetPrefs(input) {
   if (reportHour !== null) {
     out.dailyReportHour = Math.max(0, Math.min(23, Math.round(reportHour)));
   }
+  const ctxWarn = parseFiniteNumeric(input.contextAlertWarnPct);
+  if (ctxWarn !== null) {
+    out.contextAlertWarnPct = Math.max(50, Math.min(95, Math.round(ctxWarn)));
+  }
+  const quotaLow = parseFiniteNumeric(input.quotaAlertLowPct);
+  if (quotaLow !== null) {
+    out.quotaAlertLowPct = Math.max(5, Math.min(50, Math.round(quotaLow)));
+  }
   if (input.sizePx !== undefined && input.sizePx !== null && Number.isFinite(Number(input.sizePx))) {
     out.sizePx = Math.max(64, Math.min(180, Math.round(Number(input.sizePx))));
   }

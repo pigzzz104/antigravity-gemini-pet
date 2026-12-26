@@ -254,10 +254,14 @@ async function run() {
         restIntervalMin: 'abc',
         dailyReportHour: null,
         themeSyncEnabled: 1,
+        contextAlertWarnPct: 120,
+        quotaAlertLowPct: 2,
       });
       assert.equal(nonNumeric.restIntervalMin, undefined);
       assert.equal(nonNumeric.dailyReportHour, undefined);
       assert.equal(nonNumeric.themeSyncEnabled, undefined);
+      assert.equal(nonNumeric.contextAlertWarnPct, 95);
+      assert.equal(nonNumeric.quotaAlertLowPct, 5);
     });
 
     await test('GET /api/usage-snapshot 读取快照、过期判定、非法 JSON 容错与跨站拦截', async () => {
@@ -765,6 +769,13 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     const bridgeSrc = fs.readFileSync(path.join(ROOT, 'core', 'usage-bridge.js'), 'utf8');
     assert.ok(!bridgeSrc.includes('·'), 'usage-bridge.js 源码不应包含中点分隔符');
     assert.ok(widgetSrc.includes('agp-affinity-pill'), '标题栏应保留 MD3 好感度胶囊');
+    assert.ok(widgetSrc.includes('agp-count-pill'), '数量计数应使用统一 MD3 胶囊样式');
+    assert.ok(widgetSrc.includes('data-agp-num="ctxWarnPct"'), '上下文快满提醒应支持自定义数值');
+    assert.ok(widgetSrc.includes('data-agp-num="quotaLowPct"'), '额度偏低提醒应支持自定义数值');
+    assert.ok(widgetSrc.includes('data-agp-num="restInterval"'), '休息提醒间隔应支持自定义数值');
+    assert.ok(widgetSrc.includes('data-agp-num="reportHour"'), '战报播报时间应支持自定义数值');
+    assert.ok(widgetSrc.includes('data-agp-num="randomInterval"'), '随机触发间隔应支持自定义数值');
+    assert.ok(widgetSrc.includes('data-agp-opt="vol" min="0"'), '音效音量滑块最低值应为 0');
     assert.ok(widgetSrc.includes('grid-auto-rows: minmax(34px, auto)'), '动画网格应锁定最小行高防止挤压');
     assert.ok(widgetSrc.includes('flex-shrink: 0'), '面板内容子区段应禁止被 flex 纵向压缩');
   });
@@ -855,6 +866,14 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
       /runUsageBackgroundSync[\s\S]{0,1200}localStorage\.getItem\(DAILY_REPORT_STORAGE_KEY\)/.test(widgetSrc),
       '每日战报评估前应重读 localStorage 防止多窗口重复播报',
     );
+    // 8. 自定义上下文/额度告警阈值生效验证
+    const customCtx = {};
+    assert.equal(bridge.evaluateContextAlert(customCtx, { usedPct: 69 }, 'cx', 70), null);
+    assert.equal(bridge.evaluateContextAlert(customCtx, { usedPct: 72 }, 'cx', 70)?.level, 'warn');
+    assert.equal(bridge.evaluateContextAlert(customCtx, { usedPct: 90 }, 'cx', 70)?.level, 'critical');
+    const customQuota = {};
+    assert.equal(bridge.evaluateQuotaAlert(customQuota, { poolKey: 'Gemini', remaining5hPct: 31, minRemainingPct: 31 }, 30), null);
+    assert.equal(bridge.evaluateQuotaAlert(customQuota, { poolKey: 'Gemini', remaining5hPct: 28, minRemainingPct: 28 }, 30)?.level, 'low');
   });
 
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);
