@@ -437,6 +437,8 @@
   } catch {}
   let activeSlot = 0; // A/B 双缓冲槽位 0 | 1
   let shownMediaKey = '';
+  let mediaSwapSeq = 0;
+  let manualOverrideUntil = 0;
 
   // FX 60fps 反重力星辰粒子与彩带
   const fxParticles = [];
@@ -2223,9 +2225,22 @@
       }
       .agp-todo-min {
         height: 32px;
+        gap: 3px;
+        padding: 0 5px 0 7px;
       }
       .agp-todo-min .agp-num-input {
-        width: 28px;
+        width: 30px;
+      }
+      .agp-unit-select {
+        border: none;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        padding: 0 1px;
       }
       .agp-todo-list {
         display: flex;
@@ -2419,9 +2434,19 @@
     const mediaKey = `${webmRel ? 'v' : 'i'}:${mediaRel}`;
     if (!force && mediaKey === shownMediaKey) return;
     shownMediaKey = mediaKey;
+    const swapSeq = ++mediaSwapSeq;
 
     const blobUrl = await fetchAssetBlobUrl(mediaRel);
-    if (disposed || !blobUrl || mediaKey !== shownMediaKey) return;
+    if (disposed || !blobUrl || swapSeq !== mediaSwapSeq) return;
+
+    const curSlot = slotEls[activeSlot];
+    if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
+      curSlot.img.classList.remove('is-active');
+      curSlot.video.classList.add('is-active');
+      try { curSlot.video.currentTime = 0; } catch {}
+      curSlot.video.play().catch(() => {});
+      return;
+    }
 
     const nextIdx = activeSlot === 0 ? 1 : 0;
     const nextSlot = slotEls[nextIdx];
@@ -2438,7 +2463,7 @@
     };
 
     const commitSwap = () => {
-      if (disposed || mediaKey !== shownMediaKey) return;
+      if (disposed || swapSeq !== mediaSwapSeq) return;
       if (webmRel) syncVideoAspect(nextSlot.video);
       nextSlot.wrap.classList.add('is-front');
       if (prevSlot && prevSlot !== nextSlot) {
@@ -2458,16 +2483,27 @@
       nextSlot.video.loop = true;
       nextSlot.video.muted = true;
       nextSlot.video.playsInline = true;
-      if (nextSlot.video.src !== blobUrl) {
-        nextSlot.video.src = blobUrl;
-        nextSlot.video.load();
-      }
+      nextSlot.video.oncanplay = null;
+      nextSlot.video.onloadeddata = null;
       const tryPlay = () => {
+        if (disposed || swapSeq !== mediaSwapSeq) return;
+        nextSlot.video.oncanplay = null;
+        nextSlot.video.onloadeddata = null;
         syncVideoAspect(nextSlot.video);
+        try { nextSlot.video.currentTime = 0; } catch {}
         nextSlot.video.play().then(commitSwap).catch(commitSwap);
       };
-      if (nextSlot.video.readyState >= 2) tryPlay();
-      else nextSlot.video.addEventListener('canplay', tryPlay, { once: true });
+      if (nextSlot.video.src !== blobUrl) {
+        nextSlot.video.onloadeddata = tryPlay;
+        nextSlot.video.oncanplay = tryPlay;
+        nextSlot.video.src = blobUrl;
+        nextSlot.video.load();
+      } else if (nextSlot.video.readyState >= 2) {
+        tryPlay();
+      } else {
+        nextSlot.video.onloadeddata = tryPlay;
+        nextSlot.video.oncanplay = tryPlay;
+      }
     } else {
       try { nextSlot.video.pause(); } catch {}
       nextSlot.video.classList.remove('is-active');
@@ -3265,20 +3301,25 @@
     const id = resolveActionId(actionId);
     const act = ACTIONS[id] || ACTIONS.idle;
     const durationMs = Number(opts.durationMs) || act.durationMs || 7900;
+    const isManual = !!opts.manual;
 
     if (id === 'act_nap') {
       sleeping = false;
       roamMode = 'idle';
       overrideAction = id;
       overrideUntil = Date.now() + durationMs;
+      if (isManual) manualOverrideUntil = overrideUntil;
       setStatusPill('Zzz', false);
     } else {
       sleeping = false;
       setStatusPill('', false);
       if (MOVE_ACTION_IDS.includes(id)) {
-        if (prefs.fixedMode && !opts.forceGlide) {
+        const canGlideNow = !prefs.fixedMode && workState === 'idle';
+        if (!canGlideNow) {
+          roamMode = 'idle';
           overrideAction = id;
           overrideUntil = Date.now() + durationMs;
+          if (isManual) manualOverrideUntil = overrideUntil;
         } else {
           overrideAction = null;
           roamActionId = id;
@@ -3287,15 +3328,18 @@
           roamDir = x > window.innerWidth * 0.5 ? -1 : 1;
           facing = roamDir;
           roamEndAt = Date.now() + durationMs;
+          if (isManual) manualOverrideUntil = roamEndAt;
           ensureLoop();
         }
       } else if (id === 'idle') {
         overrideAction = null;
         roamMode = 'idle';
+        manualOverrideUntil = 0;
       } else {
         roamMode = 'idle';
         overrideAction = id;
         overrideUntil = Date.now() + durationMs;
+        if (isManual) manualOverrideUntil = overrideUntil;
       }
     }
 
@@ -3313,7 +3357,7 @@
         force: !!opts.forceBubble,
       });
     }
-    syncVisualMedia();
+    syncVisualMedia(isManual);
     return true;
   }
 
@@ -3774,11 +3818,11 @@
     return norm;
   }
 
-  // 倒计时待办解析，支持显式分钟输入与 30s / 25m / 1.5h 文本前缀
-  function parseTodoInput(raw, explicitMinutes = null) {
+  // 倒计时待办解析，支持显式秒/分/时输入与 30s / 25m / 1.5h 文本前缀
+  function parseTodoInput(raw, explicitAmount = null, explicitUnit = 'm') {
     const text = String(raw || '').trim();
-    const minVal = Number(explicitMinutes);
-    const hasExplicitMin = explicitMinutes !== null && explicitMinutes !== '' && Number.isFinite(minVal) && minVal > 0;
+    const amtVal = Number(explicitAmount);
+    const hasExplicitAmt = explicitAmount !== null && explicitAmount !== '' && Number.isFinite(amtVal) && amtVal > 0;
     let durationMs = null;
     let body = text;
 
@@ -3795,9 +3839,11 @@
         const rest = String(m[3] || m[4] || '').trim();
         body = rest || t(`倒计时 ${m[1]}${m[2]}`, `Timer ${m[1]}${m[2]}`);
       }
-    } else if (hasExplicitMin) {
-      durationMs = Math.min(86400_000, Math.round(minVal * 60_000));
-      if (!body) body = t(`倒计时 ${minVal}m`, `Timer ${minVal}m`);
+    } else if (hasExplicitAmt) {
+      const unit = String(explicitUnit || 'm').toLowerCase();
+      const mult = unit === 's' ? 1000 : (unit === 'h' ? 3600_000 : 60_000);
+      durationMs = Math.min(86400_000, Math.round(amtVal * mult));
+      if (!body) body = t(`倒计时 ${amtVal}${unit}`, `Timer ${amtVal}${unit}`);
     }
 
     if (!body) return null;
@@ -4033,7 +4079,7 @@
         });
       });
       body.querySelectorAll('[data-try-action]').forEach((btn) => {
-        btn.addEventListener('click', () => playAction(btn.dataset.tryAction, { forceGlide: true }));
+        btn.addEventListener('click', () => playAction(btn.dataset.tryAction, { manual: true, forceGlide: true }));
       });
       return;
     }
@@ -4084,20 +4130,25 @@
         <div class="agp-m-divider"></div>
         <div class="agp-m-section-label">${escHtml(t('倒计时待办', 'Countdown Todos'))}</div>
         <form class="agp-todo-form" data-agp-form="todo">
-          <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('输入待办，右侧设分钟', 'Task name, optional minutes'))}" />
+          <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('输入待办，右侧设时长', 'Task name, optional duration'))}" />
           <span class="agp-num-field agp-todo-min">
-            <input type="number" class="agp-num-input" data-agp-opt="todo-min" min="0" max="1440" placeholder="0" />
-            <span class="agp-num-unit">m</span>
+            <input type="number" class="agp-num-input" data-agp-opt="todo-min" min="0" max="86400" step="any" placeholder="0" />
+            <select class="agp-unit-select" data-agp-opt="todo-unit" aria-label="${escHtml(t('时间单位', 'Time unit'))}">
+              <option value="s">s</option>
+              <option value="m" selected>m</option>
+              <option value="h">h</option>
+            </select>
           </span>
           <button type="submit" class="agp-try-btn">${escHtml(t('添加', 'Add'))}</button>
         </form>
         <div class="agp-m-chip-bar">
           ${[
-            ['', t('无定时', 'None')],
-            ['15', '15m'],
-            ['25', '25m'],
-            ['45', '45m'],
-          ].map(([mVal, label]) => `<button type="button" class="agp-chip" data-todo-preset="${mVal}">${escHtml(label)}</button>`).join('')}
+            ['', 'm', t('无定时', 'None')],
+            ['30', 's', '30s'],
+            ['15', 'm', '15m'],
+            ['25', 'm', '25m'],
+            ['1', 'h', '1h'],
+          ].map(([amt, unit, label]) => `<button type="button" class="agp-chip" data-todo-preset="${amt}" data-todo-unit="${unit}">${escHtml(label)}</button>`).join('')}
         </div>
         ${todoRows ? `<div class="agp-todo-list">${todoRows}</div>` : ''}
       `;
@@ -4109,7 +4160,7 @@
         });
       });
       body.querySelectorAll('[data-play-id]').forEach((btn) => {
-        btn.addEventListener('click', () => playAction(btn.dataset.playId, { forceGlide: true }));
+        btn.addEventListener('click', () => playAction(btn.dataset.playId, { manual: true, forceGlide: true }));
       });
       body.querySelectorAll('[data-util]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -4124,7 +4175,9 @@
       body.querySelectorAll('[data-todo-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const minInp = body.querySelector('[data-agp-opt="todo-min"]');
+          const unitSel = body.querySelector('[data-agp-opt="todo-unit"]');
           if (minInp) minInp.value = btn.dataset.todoPreset || '';
+          if (unitSel && btn.dataset.todoUnit) unitSel.value = btn.dataset.todoUnit;
           body.querySelector('[data-agp-opt="todo-input"]')?.focus();
         });
       });
@@ -4132,7 +4185,8 @@
         e.preventDefault();
         const inp = body.querySelector('[data-agp-opt="todo-input"]');
         const minInp = body.querySelector('[data-agp-opt="todo-min"]');
-        const parsed = parseTodoInput(inp?.value || '', minInp?.value || null);
+        const unitSel = body.querySelector('[data-agp-opt="todo-unit"]');
+        const parsed = parseTodoInput(inp?.value || '', minInp?.value || null, unitSel?.value || 'm');
         if (!parsed) return;
         prefs.todos = [parsed, ...(prefs.todos || [])].slice(0, 10);
         savePrefs();
@@ -4665,7 +4719,7 @@
         workState = nextState;
         sleeping = false;
         roamMode = 'idle';
-        overrideAction = null;
+        if (Date.now() >= manualOverrideUntil) overrideAction = null;
         const labelMap = {
           think: t('思考中', 'Thinking'),
           tool: t('工具中', 'Tools'),
