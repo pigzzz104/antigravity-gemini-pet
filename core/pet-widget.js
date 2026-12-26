@@ -76,107 +76,107 @@
   const FESTIVALS = {
     none: {
       id: 'none',
-      icon: '✦',
-      zh: '星空日常装',
-      en: 'Starlight Daily',
-      greetingZh: '换回经典粉金异瞳星空装啦，闪闪发光 ✦',
-      greetingEn: 'Back in classic starlight idol outfit ✦',
-      randomLinesZh: ['星光发卡闪闪发亮，今天也要写出零 Bug 好代码喵 ✦', '异瞳星辰蓄能完毕，随时听候主人差遣~'],
-      randomLinesEn: ['Starlight hairpin gleaming—ready for zero-bug code ✦', 'Heterochromia stars charged and ready!'],
+      icon: '',
+      zh: '日常装',
+      en: 'Daily',
+      greetingZh: '已切换为日常外观',
+      greetingEn: 'Switched to daily appearance',
+      randomLinesZh: ['星光发卡就绪，今天也稳步推进代码', '随时待命，等待下一轮任务'],
+      randomLinesEn: ['Ready for clean, bug-free code', 'Standing by for the next task'],
     },
     spring: {
       id: 'spring',
-      icon: '🏮',
+ icon:'',
       zh: '春节灯笼烟花',
       en: 'Lunar New Year',
-      greetingZh: '新春快乐！挂起红灯笼、放星光烟花，祝主人代码零 Bug 🧧✨',
-      greetingEn: 'Happy Lunar New Year! Red lanterns & starlight fireworks 🧧✨',
-      randomLinesZh: ['咚咚锵~ 挂上小福灯笼，给主人放一朵星光小烟花 🏮✨', '新年发大财，免费额度涨不停喵 🧧'],
-      randomLinesEn: ['Lighting red lanterns and tiny starlight fireworks 🏮✨', 'Wishing you endless quota & bug-free builds 🧧'],
+ greetingZh:'新春快乐！挂起红灯笼、放星光烟花，祝主人代码零 Bug',
+ greetingEn:'Happy Lunar New Year! Red lanterns & starlight fireworks',
+ randomLinesZh: ['咚咚锵~ 挂上小福灯笼，给主人放一朵星光小烟花','新年发大财，免费额度涨不停喵'],
+ randomLinesEn: ['Lighting red lanterns and tiny starlight fireworks','Wishing you endless quota & bug-free builds'],
     },
     christmas: {
       id: 'christmas',
-      icon: '🎄',
+ icon:'',
       zh: '圣诞帽与飘雪',
       en: 'Christmas Snow',
-      greetingZh: '圣诞快乐喵！戴上绒球圣诞帽，陪你看星光飘雪 ❄️🎄',
-      greetingEn: 'Merry Christmas! Fluffy Santa hat & falling starlight snow ❄️🎄',
-      randomLinesZh: ['下星光雪花啦~ 圣诞帽的绒球软乎乎的 ❄️🎄', '叮叮当！圣诞猫娘派送今日份零报错祝福 🎁'],
-      randomLinesEn: ['Catching falling starlight snowflakes ❄️🎄', 'Jingle bells—Santa Gemini-chan delivers bug-free cheer 🎁'],
+ greetingZh:'圣诞快乐喵！戴上绒球圣诞帽，陪你看星光飘雪',
+ greetingEn:'Merry Christmas! Fluffy Santa hat & falling starlight snow',
+ randomLinesZh: ['下星光雪花啦~ 圣诞帽的绒球软乎乎的','叮叮当！圣诞猫娘派送今日份零报错祝福'],
+ randomLinesEn: ['Catching falling starlight snowflakes','Jingle bells—Santa Gemini-chan delivers bug-free cheer'],
     },
     midautumn: {
       id: 'midautumn',
-      icon: '🥮',
+ icon:'',
       zh: '中秋望月月饼',
       en: 'Mid-Autumn Moon',
-      greetingZh: '中秋团圆夜！一起赏满月、分一块星光流心月饼吧 🌕🥮',
-      greetingEn: 'Happy Mid-Autumn! Full moon & starlight mooncake 🌕🥮',
-      randomLinesZh: ['今晚月亮好圆，要不要一起啃星光莲蓉月饼喵 🌕🥮', '桂花飘香，猫娘在月光下陪主人写代码~'],
-      randomLinesEn: ['Admiring the glowing full moon with golden mooncakes 🌕🥮', 'Sweet osmanthus breeze under the autumn moon~'],
+ greetingZh:'中秋团圆夜！一起赏满月、分一块星光流心月饼吧',
+ greetingEn:'Happy Mid-Autumn! Full moon & starlight mooncake',
+ randomLinesZh: ['今晚月亮好圆，要不要一起啃星光莲蓉月饼喵','桂花飘香，猫娘在月光下陪主人写代码~'],
+ randomLinesEn: ['Admiring the glowing full moon with golden mooncakes','Sweet osmanthus breeze under the autumn moon~'],
     },
     halloween: {
       id: 'halloween',
-      icon: '🎃',
+ icon:'',
       zh: '万圣魔女南瓜',
       en: 'Halloween Witch',
-      greetingZh: '不给 Token 就捣蛋！星空小魔女带着南瓜灯与萌幽灵来啦 🎃👻',
-      greetingEn: 'Trick or Token! Starry witch hat & floating pumpkin ready 🎃👻',
-      randomLinesZh: ['Boo! 不给小鱼干和 Token 就要施展星空恶作剧喵 🎃👻', '小幽灵帮我一起巡逻 Bug，吓跑所有报错！'],
-      randomLinesEn: ['Boo! Trick or Token—casting starry anti-bug spells 🎃👻', 'Tiny ghost buddy scaring runtime bugs away!'],
+ greetingZh:'不给 Token 就捣蛋！星空小魔女带着南瓜灯与萌幽灵来啦',
+ greetingEn:'Trick or Token! Starry witch hat & floating pumpkin ready',
+ randomLinesZh: ['Boo! 不给小鱼干和 Token 就要施展星空恶作剧喵','小幽灵帮我一起巡逻 Bug，吓跑所有报错！'],
+ randomLinesEn: ['Boo! Trick or Token—casting starry anti-bug spells','Tiny ghost buddy scaring runtime bugs away!'],
     },
     dragonboat: {
       id: 'dragonboat',
-      icon: '🐉',
+ icon:'',
       zh: '端午粽香竹叶',
       en: 'Dragon Boat',
-      greetingZh: '端午安康！翠竹飘香，要不要来一口星光甜咸双拼粽喵 🐉🎋',
-      greetingEn: 'Happy Dragon Boat Festival! Fragrant bamboo leaves & zongzi 🐉🎋',
-      randomLinesZh: ['剥一颗热腾腾的星光粽子，主人是甜党还是咸党喵 🎋', '端午安康，愿你的工程如龙舟般顺风破浪 🐉'],
-      randomLinesEn: ['Unwrapping a warm starlight zongzi 🎋', 'Smooth sailing like a dragon boat through every build 🐉'],
+ greetingZh:'端午安康！翠竹飘香，要不要来一口星光甜咸双拼粽喵',
+ greetingEn:'Happy Dragon Boat Festival! Fragrant bamboo leaves & zongzi',
+ randomLinesZh: ['剥一颗热腾腾的星光粽子，主人是甜党还是咸党喵','端午安康，愿你的工程如龙舟般顺风破浪'],
+ randomLinesEn: ['Unwrapping a warm starlight zongzi','Smooth sailing like a dragon boat through every build'],
     },
     valentine: {
       id: 'valentine',
-      icon: '💖',
+ icon:'',
       zh: '情人节 / 七夕心动',
       en: 'Valentine / Qixi',
-      greetingZh: '粉金星河亮起心动信号！送你一颗亲手折的星光爱心 💖✨',
-      greetingEn: 'Pink-gold stardust glowing—sending you a starry heart 💖✨',
-      randomLinesZh: ['哔哔~ 心动信号满格！主人今天也要被猫娘温柔守护 💖', '折一颗星光纸鹤放进输入框，祝你心情甜甜的 ✨'],
-      randomLinesEn: ['Starlight heart signal at 100%! Watching over you 💖', 'Dropping pink-gold sparkles into your workspace ✨'],
+ greetingZh:'粉金星河亮起心动信号！送你一颗亲手折的星光爱心',
+ greetingEn:'Pink-gold stardust glowing—sending you a starry heart',
+ randomLinesZh: ['哔哔~ 心动信号满格！主人今天也要被猫娘温柔守护','折一颗星光纸鹤放进输入框，祝你心情甜甜的'],
+ randomLinesEn: ['Starlight heart signal at 100%! Watching over you','Dropping pink-gold sparkles into your workspace'],
     },
     birthday: {
       id: 'birthday',
-      icon: '🎂',
+ icon:'',
       zh: '生日庆典蛋糕',
       en: 'Celebration Cake',
-      greetingZh: '庆典时刻！戴上闪亮小王冠，切开草莓星光蛋糕一起庆祝吧 🎂🎉',
-      greetingEn: 'Celebration time! Party crown & starlight strawberry cake 🎂🎉',
-      randomLinesZh: ['吹蜡烛许个愿：永远 0 报错、100% 缓存命中 🎂🎉', '拉响星光礼花，给认真努力的主人颁奖！'],
-      randomLinesEn: ['Making a birthday wish: zero bugs & 100% cache hits 🎂🎉', 'Popping starlight confetti for your awesome work!'],
+ greetingZh:'庆典时刻！戴上闪亮小王冠，切开草莓星光蛋糕一起庆祝吧',
+ greetingEn:'Celebration time! Party crown & starlight strawberry cake',
+ randomLinesZh: ['吹蜡烛许个愿：永远 0 报错、100% 缓存命中','拉响星光礼花，给认真努力的主人颁奖！'],
+ randomLinesEn: ['Making a birthday wish: zero bugs & 100% cache hits','Popping starlight confetti for your awesome work!'],
     },
     latenight: {
       id: 'latenight',
-      icon: '☕',
+ icon:'',
       zh: '深夜暖灯咖啡',
       en: 'Late-Night Lamp',
-      greetingZh: '夜深啦，点一盏护眼暖灯端杯热拿铁陪你，忙完早点休息哦 ☕🌙',
-      greetingEn: 'Late night shift! Warm lamp & hot latte—remember to rest ☕🌙',
-      randomLinesZh: ['已经很晚啦，喝口暖呼呼的星光拿铁，写完这段就去睡吧 ☕🌙', '暖灯柔柔亮着，猫娘静静守在输入框旁陪你熬夜~'],
-      randomLinesEn: ['Sipping warm starlight latte—take a break soon ☕🌙', 'Soft warm desk lamp on while keeping you company~'],
+ greetingZh:'夜深啦，点一盏护眼暖灯端杯热拿铁陪你，忙完早点休息哦',
+ greetingEn:'Late night shift! Warm lamp & hot latte—remember to rest',
+ randomLinesZh: ['已经很晚啦，喝口暖呼呼的星光拿铁，写完这段就去睡吧','暖灯柔柔亮着，猫娘静静守在输入框旁陪你熬夜~'],
+ randomLinesEn: ['Sipping warm starlight latte—take a break soon','Soft warm desk lamp on while keeping you company~'],
     },
   };
 
   const ACTION_CATEGORIES = [
-    { id: 'all', zh: '全部', en: 'All', icon: '✦' },
-    { id: 'daily', zh: '小动作', en: 'Daily', icon: '✨' },
-    { id: 'play', zh: '玩耍', en: 'Play', icon: '🎮' },
-    { id: 'work', zh: '工作状态', en: 'Work', icon: '🔧' },
-    { id: 'clicks', zh: '点击互动', en: 'Clicks', icon: '♥' },
-    { id: 'moves', zh: '移动转向', en: 'Moves', icon: '🏃' },
-    { id: 'balance', zh: '余额', en: 'Balance', icon: '💰' },
-    { id: 'whisper', zh: '碎碎念', en: 'Whisper', icon: '💬' },
-    { id: 'eat', zh: '吃什么', en: 'Food', icon: '🍜' },
-    { id: 'season', zh: '时节', en: 'Seasons', icon: '🎆' },
+    { id: 'all', zh: '全部', en: 'All', icon: '' },
+ { id:'daily', zh:'小动作', en:'Daily', icon:''},
+ { id:'play', zh:'玩耍', en:'Play', icon:''},
+ { id:'work', zh:'工作状态', en:'Work', icon:''},
+ { id:'clicks', zh:'点击互动', en:'Clicks', icon:''},
+ { id:'moves', zh:'移动转向', en:'Moves', icon:''},
+ { id:'balance', zh:'余额', en:'Balance', icon:''},
+ { id:'whisper', zh:'碎碎念', en:'Whisper', icon:''},
+ { id:'eat', zh:'吃什么', en:'Food', icon:''},
+ { id:'season', zh:'时节', en:'Seasons', icon:''},
   ];
 
   // 兼容旧调用别名 → 全部指向新生成 720p Flow 真透明动画
@@ -203,112 +203,112 @@
 
   // ---- 全量 106 动作目录（致敬 PC2005-cloud/dsh-pet，Gemini 娘原生 720p 24fps 真透明动画） ----
   const ACTIONS = {
-    idle: { id: 'idle', sprite: 'idle', webm: 'idle', cat: 'core', zh: '待机呼吸休闲', en: 'Idle Breathing', icon: '✦', randomEligible: false, durationMs: 7900, linesZh: ['✦ 待机呼吸休闲'], linesEn: ['✦ Idle Breathing'] },
-    turn: { id: 'turn', sprite: 'idle', webm: 'turn', cat: 'moves', zh: '东张西望', en: 'Look Around', icon: '👀', randomEligible: true, durationMs: 7900, linesZh: ['👀 东张西望'], linesEn: ['👀 Look Around'] },
-    drag: { id: 'drag', sprite: 'idle', webm: 'drag', cat: 'core', zh: '被鼠标拖拽悬空反馈', en: 'Dragged Dangling', icon: '🖐️', randomEligible: false, durationMs: 7900, linesZh: ['🖐️ 被鼠标拖拽悬空反馈'], linesEn: ['🖐️ Dragged Dangling'] },
-    click_happy: { id: 'click_happy', sprite: 'idle', webm: 'click_happy', cat: 'clicks', zh: '点击回应-开心跃动', en: 'Happy Jump', icon: '♥', randomEligible: true, durationMs: 7900, sound: 'nya', linesZh: ['♥ 点击回应-开心跃动'], linesEn: ['♥ Happy Jump'] },
-    click_shy: { id: 'click_shy', sprite: 'idle', webm: 'click_shy', cat: 'clicks', zh: '点击回应-害羞惊讶', en: 'Shy Blush', icon: '😳', randomEligible: true, durationMs: 7900, linesZh: ['😳 点击回应-害羞惊讶'], linesEn: ['😳 Shy Blush'] },
-    click_tsundere: { id: 'click_tsundere', sprite: 'idle', webm: 'click_tsundere', cat: 'clicks', zh: '点击回应-傲娇生气', en: 'Tsundere Hmph', icon: '💢', randomEligible: true, durationMs: 7900, sound: 'hiss', linesZh: ['💢 点击回应-傲娇生气'], linesEn: ['💢 Tsundere Hmph'] },
-    click_tickle: { id: 'click_tickle', sprite: 'idle', webm: 'click_tickle', cat: 'clicks', zh: '点击回应-挠痒咯咯笑', en: 'Tickled Giggle', icon: '😆', randomEligible: true, durationMs: 7900, linesZh: ['😆 点击回应-挠痒咯咯笑'], linesEn: ['😆 Tickled Giggle'] },
-    click_wave: { id: 'click_wave', sprite: 'idle', webm: 'click_wave', cat: 'clicks', zh: '点击回应-元气挥手', en: 'Cheerful Wave', icon: '👋', randomEligible: true, durationMs: 7900, sound: 'nya', linesZh: ['👋 点击回应-元气挥手'], linesEn: ['👋 Cheerful Wave'] },
-    move_crab: { id: 'move_crab', sprite: 'idle', webm: 'move_crab', cat: 'moves', zh: '螃蟹走路', en: 'Crab Walk', icon: '🦀', randomEligible: true, durationMs: 7900, linesZh: ['🦀 螃蟹走路'], linesEn: ['🦀 Crab Walk'] },
-    move_step: { id: 'move_step', sprite: 'idle', webm: 'move_step', cat: 'moves', zh: '原地漂浮踏步', en: 'Bouncy Step', icon: '👣', randomEligible: true, durationMs: 7900, linesZh: ['👣 原地漂浮踏步'], linesEn: ['👣 Bouncy Step'] },
-    move_run: { id: 'move_run', sprite: 'idle', webm: 'move_run', cat: 'moves', zh: '原地左转奔跑', en: 'Sprint & Stumble', icon: '🏃', randomEligible: true, durationMs: 7900, linesZh: ['🏃 原地左转奔跑'], linesEn: ['🏃 Sprint & Stumble'] },
-    work_think: { id: 'work_think', sprite: 'idle', webm: 'work_think', cat: 'work', zh: '工作状态-思考冒泡', en: 'Work Thinking', icon: '🧠', randomEligible: true, durationMs: 7900, linesZh: ['🧠 工作状态-思考冒泡'], linesEn: ['🧠 Work Thinking'] },
-    work_tool: { id: 'work_tool', sprite: 'idle', webm: 'work_tool', cat: 'work', zh: '工作状态-忙碌点按', en: 'Work Tooling', icon: '🔧', randomEligible: true, durationMs: 7900, linesZh: ['🔧 工作状态-忙碌点按'], linesEn: ['🔧 Work Tooling'] },
-    fireworks: { id: 'fireworks', sprite: 'idle', webm: 'fireworks', cat: 'season', zh: '放烟花', en: 'Fireworks', icon: '🎆', randomEligible: true, durationMs: 7900, sound: 'nya', linesZh: ['🎆 放烟花'], linesEn: ['🎆 Fireworks'] },
-    eat_token: { id: 'eat_token', sprite: 'idle', webm: 'eat_token', cat: 'eat', zh: '吃Token', en: 'Munch Tokens', icon: '⭐', randomEligible: true, durationMs: 7900, sound: 'nom', linesZh: ['⭐ 吃Token'], linesEn: ['⭐ Munch Tokens'] },
-    work_result: { id: 'work_result', sprite: 'idle', webm: 'work_result', cat: 'work', zh: '工作状态-清点归档', en: 'Work Archiving', icon: '📋', randomEligible: true, durationMs: 7900, linesZh: ['📋 工作状态-清点归档'], linesEn: ['📋 Work Archiving'] },
-    work_wait: { id: 'work_wait', sprite: 'idle', webm: 'work_wait', cat: 'work', zh: '工作状态-原地踱步张望', en: 'Work Waiting', icon: '⏳', randomEligible: true, durationMs: 7900, sound: 'alert', linesZh: ['⏳ 工作状态-原地踱步张望'], linesEn: ['⏳ Work Waiting'] },
-    work_success: { id: 'work_success', sprite: 'idle', webm: 'work_success', cat: 'work', zh: '工作状态-雀跃庆祝', en: 'Work Success', icon: '🏆', randomEligible: true, durationMs: 7900, sound: 'nya', linesZh: ['🏆 工作状态-雀跃庆祝'], linesEn: ['🏆 Work Success'] },
-    work_error: { id: 'work_error', sprite: 'idle', webm: 'work_error', cat: 'work', zh: '工作状态-垂头叹气冒汗', en: 'Work Error', icon: '🌧️', randomEligible: true, durationMs: 7900, sound: 'alert', linesZh: ['🌧️ 工作状态-垂头叹气冒汗'], linesEn: ['🌧️ Work Error'] },
-    bal_full: { id: 'bal_full', sprite: 'idle', webm: 'bal_full', cat: 'balance', zh: '余额-钱袋满溢', en: 'Balance Overflowing', icon: '💰', randomEligible: true, durationMs: 7900, linesZh: ['💰 余额-钱袋满溢'], linesEn: ['💰 Balance Overflowing'] },
-    bal_jingling: { id: 'bal_jingling', sprite: 'idle', webm: 'bal_jingling', cat: 'balance', zh: '余额-金袋叮当', en: 'Balance Jingling', icon: '🪙', randomEligible: true, durationMs: 7900, linesZh: ['🪙 余额-金袋叮当'], linesEn: ['🪙 Balance Jingling'] },
-    bal_normal: { id: 'bal_normal', sprite: 'idle', webm: 'bal_normal', cat: 'balance', zh: '余额-钱袋如常', en: 'Balance Steady', icon: '👛', randomEligible: true, durationMs: 7900, linesZh: ['👛 余额-钱袋如常'], linesEn: ['👛 Balance Steady'] },
-    bal_frown: { id: 'bal_frown', sprite: 'idle', webm: 'bal_frown', cat: 'balance', zh: '余额-数金皱眉', en: 'Balance Counting', icon: '🤨', randomEligible: true, durationMs: 7900, linesZh: ['🤨 余额-数金皱眉'], linesEn: ['🤨 Balance Counting'] },
-    bal_empty: { id: 'bal_empty', sprite: 'idle', webm: 'bal_empty', cat: 'balance', zh: '余额-袋空如洗', en: 'Balance Almost Empty', icon: '💨', randomEligible: true, durationMs: 7900, linesZh: ['💨 余额-袋空如洗'], linesEn: ['💨 Balance Almost Empty'] },
-    bal_zero: { id: 'bal_zero', sprite: 'idle', webm: 'bal_zero', cat: 'balance', zh: '余额-分文不剩', en: 'Balance Zero', icon: '👻', randomEligible: true, durationMs: 7900, linesZh: ['👻 余额-分文不剩'], linesEn: ['👻 Balance Zero'] },
-    whisper_wipe: { id: 'whisper_wipe', sprite: 'idle', webm: 'whisper_wipe', cat: 'whisper', zh: '碎碎念-擦桌碎碎念', en: 'Whisper Wiping', icon: '🧹', randomEligible: true, durationMs: 7900, linesZh: ['🧹 碎碎念-擦桌碎碎念'], linesEn: ['🧹 Whisper Wiping'] },
-    whisper_daydream: { id: 'whisper_daydream', sprite: 'idle', webm: 'whisper_daydream', cat: 'whisper', zh: '碎碎念-发呆碎碎念', en: 'Whisper Daydreaming', icon: '☁️', randomEligible: true, durationMs: 7900, linesZh: ['☁️ 碎碎念-发呆碎碎念'], linesEn: ['☁️ Whisper Daydreaming'] },
-    whisper_screen: { id: 'whisper_screen', sprite: 'idle', webm: 'whisper_screen', cat: 'whisper', zh: '碎碎念-对屏碎碎念', en: 'Whisper To Screen', icon: '🗣️', randomEligible: true, durationMs: 7900, linesZh: ['🗣️ 碎碎念-对屏碎碎念'], linesEn: ['🗣️ Whisper To Screen'] },
-    act_hum: { id: 'act_hum', sprite: 'idle', webm: 'act_hum', cat: 'daily', zh: '悠闲哼歌', en: 'Relaxed Humming', icon: '🎵', randomEligible: true, durationMs: 7900, linesZh: ['🎵 悠闲哼歌'], linesEn: ['🎵 Relaxed Humming'] },
-    act_stretch: { id: 'act_stretch', sprite: 'idle', webm: 'act_stretch', cat: 'daily', zh: '超大伸懒腰', en: 'Big Stretch', icon: '🙆', randomEligible: true, durationMs: 7900, linesZh: ['🙆 超大伸懒腰'], linesEn: ['🙆 Big Stretch'] },
-    act_knock: { id: 'act_knock', sprite: 'idle', webm: 'act_knock', cat: 'daily', zh: '原地敲击桌面互动', en: 'Knock Screen', icon: '✊', randomEligible: true, durationMs: 7900, linesZh: ['✊ 原地敲击桌面互动'], linesEn: ['✊ Knock Screen'] },
-    act_squish: { id: 'act_squish', sprite: 'idle', webm: 'act_squish', cat: 'daily', zh: '原地重力下蹲压缩', en: 'Squish Bounce', icon: '🍡', randomEligible: true, durationMs: 7900, linesZh: ['🍡 原地重力下蹲压缩'], linesEn: ['🍡 Squish Bounce'] },
-    act_yawn: { id: 'act_yawn', sprite: 'idle', webm: 'act_yawn', cat: 'daily', zh: '哈欠连天', en: 'Sleepy Yawn', icon: '🥱', randomEligible: true, durationMs: 7900, linesZh: ['🥱 哈欠连天'], linesEn: ['🥱 Sleepy Yawn'] },
-    act_nap: { id: 'act_nap', sprite: 'idle', webm: 'act_nap', cat: 'daily', zh: '原地小憩沉眠', en: 'Cozy Catnap', icon: '💤', randomEligible: true, durationMs: 7900, linesZh: ['💤 原地小憩沉眠'], linesEn: ['💤 Cozy Catnap'] },
-    act_curtsy: { id: 'act_curtsy', sprite: 'idle', webm: 'act_curtsy', cat: 'daily', zh: '星光礼裙屈膝礼', en: 'Starlight Curtsy', icon: '🎀', randomEligible: true, durationMs: 7900, linesZh: ['🎀 星光礼裙屈膝礼'], linesEn: ['🎀 Starlight Curtsy'] },
-    act_startled: { id: 'act_startled', sprite: 'idle', webm: 'act_startled', cat: 'daily', zh: '被吓一跳', en: 'Startled Jump', icon: '❗', randomEligible: true, durationMs: 7900, linesZh: ['❗ 被吓一跳'], linesEn: ['❗ Startled Jump'] },
-    act_spin: { id: 'act_spin', sprite: 'idle', webm: 'act_spin', cat: 'daily', zh: '小幅度原地360度旋转展示', en: '360 Twirl Showcase', icon: '🌀', randomEligible: true, durationMs: 7900, linesZh: ['🌀 小幅度原地360度旋转展示'], linesEn: ['🌀 360 Twirl Showcase'] },
-    act_sneak_snack: { id: 'act_sneak_snack', sprite: 'idle', webm: 'act_sneak_snack', cat: 'daily', zh: '偷吃零食被抓住', en: 'Caught Snacking', icon: '🍪', randomEligible: true, durationMs: 7900, linesZh: ['🍪 偷吃零食被抓住'], linesEn: ['🍪 Caught Snacking'] },
-    act_tail_pat: { id: 'act_tail_pat', sprite: 'idle', webm: 'act_tail_pat', cat: 'daily', zh: '蓬松猫尾拍地玩耍', en: 'Fluffy Tail Thump', icon: '🐾', randomEligible: true, durationMs: 7900, linesZh: ['🐾 蓬松猫尾拍地玩耍'], linesEn: ['🐾 Fluffy Tail Thump'] },
-    act_doze_wake: { id: 'act_doze_wake', sprite: 'idle', webm: 'act_doze_wake', cat: 'daily', zh: '打瞌睡被惊醒', en: 'Dozing Startled Awake', icon: '⚡', randomEligible: true, durationMs: 7900, linesZh: ['⚡ 打瞌睡被惊醒'], linesEn: ['⚡ Dozing Startled Awake'] },
-    act_mirror: { id: 'act_mirror', sprite: 'idle', webm: 'act_mirror', cat: 'daily', zh: '照镜子', en: 'Hand Mirror', icon: '🪞', randomEligible: true, durationMs: 7900, linesZh: ['🪞 照镜子'], linesEn: ['🪞 Hand Mirror'] },
-    act_outfit_try: { id: 'act_outfit_try', sprite: 'idle', webm: 'act_outfit_try', cat: 'daily', zh: '整体换装试色', en: 'Starlight Outfit Shimmer', icon: '👗', randomEligible: true, durationMs: 7900, linesZh: ['👗 整体换装试色'], linesEn: ['👗 Starlight Outfit Shimmer'] },
-    act_note: { id: 'act_note', sprite: 'idle', webm: 'act_note', cat: 'daily', zh: '轻快记录', en: 'Quick Notes', icon: '📝', randomEligible: true, durationMs: 7900, linesZh: ['📝 轻快记录'], linesEn: ['📝 Quick Notes'] },
-    act_code: { id: 'act_code', sprite: 'idle', webm: 'act_code', cat: 'daily', zh: '写代码', en: 'Coding Hologram', icon: '💻', randomEligible: true, durationMs: 7900, linesZh: ['💻 写代码'], linesEn: ['💻 Coding Hologram'] },
-    act_fan: { id: 'act_fan', sprite: 'idle', webm: 'act_fan', cat: 'daily', zh: '摇扇纳凉', en: 'Cooling Folding Fan', icon: '🪭', randomEligible: true, durationMs: 7900, linesZh: ['🪭 摇扇纳凉'], linesEn: ['🪭 Cooling Folding Fan'] },
-    act_brush_teeth: { id: 'act_brush_teeth', sprite: 'idle', webm: 'act_brush_teeth', cat: 'daily', zh: '晨间刷牙', en: 'Morning Toothbrush', icon: '🪥', randomEligible: true, durationMs: 7900, linesZh: ['🪥 晨间刷牙'], linesEn: ['🪥 Morning Toothbrush'] },
-    play_cube: { id: 'play_cube', sprite: 'idle', webm: 'play_cube', cat: 'play', zh: '原地专心玩魔方', en: 'Rubik Cube', icon: '🧊', randomEligible: true, durationMs: 7900, linesZh: ['🧊 原地专心玩魔方'], linesEn: ['🧊 Rubik Cube'] },
-    play_car: { id: 'play_car', sprite: 'idle', webm: 'play_car', cat: 'play', zh: '原地蹲下玩玩具汽车', en: 'Toy Car Play', icon: '🏎️', randomEligible: true, durationMs: 7900, linesZh: ['🏎️ 原地蹲下玩玩具汽车'], linesEn: ['🏎️ Toy Car Play'] },
-    play_bubbles: { id: 'play_bubbles', sprite: 'idle', webm: 'play_bubbles', cat: 'play', zh: '星光泡泡魔法', en: 'Starlight Bubbles', icon: '🫧', randomEligible: true, durationMs: 7900, linesZh: ['🫧 星光泡泡魔法'], linesEn: ['🫧 Starlight Bubbles'] },
-    play_pop_orb: { id: 'play_pop_orb', sprite: 'idle', webm: 'play_pop_orb', cat: 'play', zh: '原地跳跃抓碎头顶物品', en: 'Jump Pop Star Orb', icon: '⭐', randomEligible: true, durationMs: 7900, linesZh: ['⭐ 原地跳跃抓碎头顶物品'], linesEn: ['⭐ Jump Pop Star Orb'] },
-    play_gamer_rage: { id: 'play_gamer_rage', sprite: 'idle', webm: 'play_gamer_rage', cat: 'play', zh: '玩游戏气急败坏', en: 'Gamer Rage Cute', icon: '🎮', randomEligible: true, durationMs: 7900, linesZh: ['🎮 玩游戏气急败坏'], linesEn: ['🎮 Gamer Rage Cute'] },
-    play_watergun: { id: 'play_watergun', sprite: 'idle', webm: 'play_watergun', cat: 'play', zh: '玩水枪', en: 'Water Squirt Gun', icon: '🔫', randomEligible: true, durationMs: 7900, linesZh: ['🔫 玩水枪'], linesEn: ['🔫 Water Squirt Gun'] },
-    play_violin: { id: 'play_violin', sprite: 'idle', webm: 'play_violin', cat: 'play', zh: '小提琴演奏', en: 'Violin Recital', icon: '🎻', randomEligible: true, durationMs: 7900, linesZh: ['🎻 小提琴演奏'], linesEn: ['🎻 Violin Recital'] },
-    play_gemini_stars: { id: 'play_gemini_stars', sprite: 'idle', webm: 'play_gemini_stars', cat: 'play', zh: '双子星召唤术', en: 'Twin Star Summon', icon: '🌠', randomEligible: true, durationMs: 7900, linesZh: ['🌠 双子星召唤术'], linesEn: ['🌠 Twin Star Summon'] },
-    play_waltz: { id: 'play_waltz', sprite: 'idle', webm: 'play_waltz', cat: 'play', zh: '优雅星光华尔兹', en: 'Starlight Waltz', icon: '💃', randomEligible: true, durationMs: 7900, linesZh: ['💃 优雅星光华尔兹'], linesEn: ['💃 Starlight Waltz'] },
-    play_swing_dance: { id: 'play_swing_dance', sprite: 'idle', webm: 'play_swing_dance', cat: 'play', zh: '轻快摇摆舞', en: 'Upbeat Swing Dance', icon: '🕺', randomEligible: true, durationMs: 7900, linesZh: ['🕺 轻快摇摆舞'], linesEn: ['🕺 Upbeat Swing Dance'] },
-    play_idol_dance: { id: 'play_idol_dance', sprite: 'idle', webm: 'play_idol_dance', cat: 'play', zh: '可爱宅舞', en: 'Cute Idol Dance', icon: '🎤', randomEligible: true, durationMs: 7900, linesZh: ['🎤 可爱宅舞'], linesEn: ['🎤 Cute Idol Dance'] },
-    play_balloon: { id: 'play_balloon', sprite: 'idle', webm: 'play_balloon', cat: 'play', zh: '吹气球', en: 'Blowing Balloon', icon: '🎈', randomEligible: true, durationMs: 7900, linesZh: ['🎈 吹气球'], linesEn: ['🎈 Blowing Balloon'] },
-    play_animals: { id: 'play_animals', sprite: 'idle', webm: 'play_animals', cat: 'play', zh: '动物环绕', en: 'Cute Critters Around', icon: '🐰', randomEligible: true, durationMs: 7900, linesZh: ['🐰 动物环绕'], linesEn: ['🐰 Cute Critters Around'] },
-    play_kite: { id: 'play_kite', sprite: 'idle', webm: 'play_kite', cat: 'play', zh: '放风筝', en: 'Flying Star Kite', icon: '🪁', randomEligible: true, durationMs: 7900, linesZh: ['🪁 放风筝'], linesEn: ['🪁 Flying Star Kite'] },
-    play_gift: { id: 'play_gift', sprite: 'idle', webm: 'play_gift', cat: 'play', zh: '拆礼物', en: 'Unwrapping Gift', icon: '🎁', randomEligible: true, durationMs: 7900, linesZh: ['🎁 拆礼物'], linesEn: ['🎁 Unwrapping Gift'] },
-    play_dove: { id: 'play_dove', sprite: 'idle', webm: 'play_dove', cat: 'play', zh: '变鸽子', en: 'Magician Dove Trick', icon: '🕊️', randomEligible: true, durationMs: 7900, linesZh: ['🕊️ 变鸽子'], linesEn: ['🕊️ Magician Dove Trick'] },
-    play_cards: { id: 'play_cards', sprite: 'idle', webm: 'play_cards', cat: 'play', zh: '扑克魔术', en: 'Playing Card Magic', icon: '🃏', randomEligible: true, durationMs: 7900, linesZh: ['🃏 扑克魔术'], linesEn: ['🃏 Playing Card Magic'] },
-    play_top: { id: 'play_top', sprite: 'idle', webm: 'play_top', cat: 'play', zh: '抽陀螺', en: 'Spinning Top', icon: '🪀', randomEligible: true, durationMs: 7900, linesZh: ['🪀 抽陀螺'], linesEn: ['🪀 Spinning Top'] },
-    play_flute: { id: 'play_flute', sprite: 'idle', webm: 'play_flute', cat: 'play', zh: '吹笛子', en: 'Crystal Flute', icon: '🪈', randomEligible: true, durationMs: 7900, linesZh: ['🪈 吹笛子'], linesEn: ['🪈 Crystal Flute'] },
-    play_butterflies: { id: 'play_butterflies', sprite: 'idle', webm: 'play_butterflies', cat: 'play', zh: '蝴蝶蜜蜂环绕头顶开花', en: 'Butterflies & Blossoms', icon: '🦋', randomEligible: true, durationMs: 7900, linesZh: ['🦋 蝴蝶蜜蜂环绕头顶开花'], linesEn: ['🦋 Butterflies & Blossoms'] },
-    play_pet_cat: { id: 'play_pet_cat', sprite: 'idle', webm: 'play_pet_cat', cat: 'play', zh: '撸猫', en: 'Petting Kitty', icon: '🐱', randomEligible: true, durationMs: 7900, linesZh: ['🐱 撸猫'], linesEn: ['🐱 Petting Kitty'] },
-    play_magic_flower: { id: 'play_magic_flower', sprite: 'idle', webm: 'play_magic_flower', cat: 'play', zh: '凭空生花', en: 'Conjuring Star Flowers', icon: '🌸', randomEligible: true, durationMs: 7900, linesZh: ['🌸 凭空生花'], linesEn: ['🌸 Conjuring Star Flowers'] },
-    play_rocking_horse: { id: 'play_rocking_horse', sprite: 'idle', webm: 'play_rocking_horse', cat: 'play', zh: '骑木马', en: 'Rocking Horse', icon: '🐴', randomEligible: true, durationMs: 7900, linesZh: ['🐴 骑木马'], linesEn: ['🐴 Rocking Horse'] },
-    play_juggle: { id: 'play_juggle', sprite: 'idle', webm: 'play_juggle', cat: 'play', zh: '三球抛接', en: 'Juggling Three Balls', icon: '🤹', randomEligible: true, durationMs: 7900, linesZh: ['🤹 三球抛接'], linesEn: ['🤹 Juggling Three Balls'] },
-    play_shuttlecock: { id: 'play_shuttlecock', sprite: 'idle', webm: 'play_shuttlecock', cat: 'play', zh: '踢毽子', en: 'Kicking Shuttlecock', icon: '🪶', randomEligible: true, durationMs: 7900, linesZh: ['🪶 踢毽子'], linesEn: ['🪶 Kicking Shuttlecock'] },
-    play_gomoku: { id: 'play_gomoku', sprite: 'idle', webm: 'play_gomoku', cat: 'play', zh: '下五子棋', en: 'Board Game Strategy', icon: '⚫', randomEligible: true, durationMs: 7900, linesZh: ['⚫ 下五子棋'], linesEn: ['⚫ Board Game Strategy'] },
-    play_swing: { id: 'play_swing', sprite: 'idle', webm: 'play_swing', cat: 'play', zh: '荡秋千', en: 'Starlight Swing', icon: '🌙', randomEligible: true, durationMs: 7900, linesZh: ['🌙 荡秋千'], linesEn: ['🌙 Starlight Swing'] },
-    eat_rice: { id: 'eat_rice', sprite: 'idle', webm: 'eat_rice', cat: 'eat', zh: '吃白饭', en: 'Eating Rice Bowl', icon: '🍚', randomEligible: true, durationMs: 7900, sound: 'nom', linesZh: ['🍚 吃白饭'], linesEn: ['🍚 Eating Rice Bowl'] },
-    eat_snack: { id: 'eat_snack', sprite: 'idle', webm: 'eat_snack', cat: 'eat', zh: '大口吃零食', en: 'Munching Chips', icon: '🍿', randomEligible: true, durationMs: 7900, sound: 'nom', linesZh: ['🍿 大口吃零食'], linesEn: ['🍿 Munching Chips'] },
-    eat_breakfast: { id: 'eat_breakfast', sprite: 'idle', webm: 'eat_breakfast', cat: 'eat', zh: '吃早餐', en: 'Eating Breakfast', icon: '🍳', randomEligible: true, durationMs: 7900, linesZh: ['🍳 吃早餐'], linesEn: ['🍳 Eating Breakfast'] },
-    eat_lunch: { id: 'eat_lunch', sprite: 'idle', webm: 'eat_lunch', cat: 'eat', zh: '吃午餐', en: 'Eating Bento Lunch', icon: '🍱', randomEligible: true, durationMs: 7900, linesZh: ['🍱 吃午餐'], linesEn: ['🍱 Eating Bento Lunch'] },
-    eat_dinner: { id: 'eat_dinner', sprite: 'idle', webm: 'eat_dinner', cat: 'eat', zh: '吃晚餐', en: 'Eating Cozy Dinner', icon: '🍛', randomEligible: true, durationMs: 7900, linesZh: ['🍛 吃晚餐'], linesEn: ['🍛 Eating Cozy Dinner'] },
-    eat_icecream: { id: 'eat_icecream', sprite: 'idle', webm: 'eat_icecream', cat: 'eat', zh: '吃冰淇淋融化', en: 'Melting Ice Cream', icon: '🍦', randomEligible: true, durationMs: 7900, linesZh: ['🍦 吃冰淇淋融化'], linesEn: ['🍦 Melting Ice Cream'] },
-    eat_crab: { id: 'eat_crab', sprite: 'idle', webm: 'eat_crab', cat: 'eat', zh: '吃大闸蟹', en: 'Eating Golden Crab', icon: '🦀', randomEligible: true, durationMs: 7900, linesZh: ['🦀 吃大闸蟹'], linesEn: ['🦀 Eating Golden Crab'] },
-    eat_tanghulu: { id: 'eat_tanghulu', sprite: 'idle', webm: 'eat_tanghulu', cat: 'eat', zh: '吃糖葫芦', en: 'Eating Tanghulu', icon: '🍡', randomEligible: true, durationMs: 7900, linesZh: ['🍡 吃糖葫芦'], linesEn: ['🍡 Eating Tanghulu'] },
-    eat_noodles: { id: 'eat_noodles', sprite: 'idle', webm: 'eat_noodles', cat: 'eat', zh: '吃长寿面', en: 'Slurping Longevity Noodles', icon: '🍜', randomEligible: true, durationMs: 7900, linesZh: ['🍜 吃长寿面'], linesEn: ['🍜 Slurping Longevity Noodles'] },
-    eat_watermelon: { id: 'eat_watermelon', sprite: 'idle', webm: 'eat_watermelon', cat: 'eat', zh: '吃西瓜', en: 'Eating Golden Watermelon', icon: '🍉', randomEligible: true, durationMs: 7900, linesZh: ['🍉 吃西瓜'], linesEn: ['🍉 Eating Golden Watermelon'] },
-    eat_hotpot: { id: 'eat_hotpot', sprite: 'idle', webm: 'eat_hotpot', cat: 'eat', zh: '涮火锅', en: 'Enjoying Hotpot', icon: '🍲', randomEligible: true, durationMs: 7900, linesZh: ['🍲 涮火锅'], linesEn: ['🍲 Enjoying Hotpot'] },
-    sea_leaves: { id: 'sea_leaves', sprite: 'idle', webm: 'sea_leaves', cat: 'season', zh: '被落叶淹没', en: 'Autumn Leaves Shower', icon: '🍁', randomEligible: true, durationMs: 7900, linesZh: ['🍁 被落叶淹没'], linesEn: ['🍁 Autumn Leaves Shower'] },
-    sea_mooncake: { id: 'sea_mooncake', sprite: 'idle', webm: 'sea_mooncake', cat: 'season', zh: '中秋赏月吃月饼', en: 'Mid-Autumn Mooncake', icon: '🥮', randomEligible: true, durationMs: 7900, linesZh: ['🥮 中秋赏月吃月饼'], linesEn: ['🥮 Mid-Autumn Mooncake'] },
-    sea_snowman: { id: 'sea_snowman', sprite: 'idle', webm: 'sea_snowman', cat: 'season', zh: '堆雪人', en: 'Building Snowman', icon: '⛄', randomEligible: true, durationMs: 7900, linesZh: ['⛄ 堆雪人'], linesEn: ['⛄ Building Snowman'] },
-    sea_zongzi: { id: 'sea_zongzi', sprite: 'idle', webm: 'sea_zongzi', cat: 'season', zh: '吃粽子', en: 'Eating Dragon Boat Zongzi', icon: '🥟', randomEligible: true, durationMs: 7900, linesZh: ['🥟 吃粽子'], linesEn: ['🥟 Eating Dragon Boat Zongzi'] },
-    sea_niangao: { id: 'sea_niangao', sprite: 'idle', webm: 'sea_niangao', cat: 'season', zh: '吃年糕', en: 'Eating New Year Cake', icon: '🍘', randomEligible: true, durationMs: 7900, linesZh: ['🍘 吃年糕'], linesEn: ['🍘 Eating New Year Cake'] },
-    sea_qingtuan: { id: 'sea_qingtuan', sprite: 'idle', webm: 'sea_qingtuan', cat: 'season', zh: '吃青团', en: 'Eating Spring Mochi', icon: '🍡', randomEligible: true, durationMs: 7900, linesZh: ['🍡 吃青团'], linesEn: ['🍡 Eating Spring Mochi'] },
-    sea_laba: { id: 'sea_laba', sprite: 'idle', webm: 'sea_laba', cat: 'season', zh: '吃腊八粥', en: 'Eating Laba Porridge', icon: '🥣', randomEligible: true, durationMs: 7900, linesZh: ['🥣 吃腊八粥'], linesEn: ['🥣 Eating Laba Porridge'] },
-    sea_chongyang: { id: 'sea_chongyang', sprite: 'idle', webm: 'sea_chongyang', cat: 'season', zh: '吃重阳糕', en: 'Eating Double Ninth Cake', icon: '🍰', randomEligible: true, durationMs: 7900, linesZh: ['🍰 吃重阳糕'], linesEn: ['🍰 Eating Double Ninth Cake'] },
-    sea_hongbao: { id: 'sea_hongbao', sprite: 'idle', webm: 'sea_hongbao', cat: 'season', zh: '收红包', en: 'Receiving Red Envelope', icon: '🧧', randomEligible: true, durationMs: 7900, linesZh: ['🧧 收红包'], linesEn: ['🧧 Receiving Red Envelope'] },
-    sea_fu: { id: 'sea_fu', sprite: 'idle', webm: 'sea_fu', cat: 'season', zh: '写福字', en: 'Writing Calligraphy Fu', icon: '🖌️', randomEligible: true, durationMs: 7900, linesZh: ['🖌️ 写福字'], linesEn: ['🖌️ Writing Calligraphy Fu'] },
-    sea_qixi: { id: 'sea_qixi', sprite: 'idle', webm: 'sea_qixi', cat: 'season', zh: '穿针乞巧', en: 'Qixi Threading Needle', icon: '🪡', randomEligible: true, durationMs: 7900, linesZh: ['🪡 穿针乞巧'], linesEn: ['🪡 Qixi Threading Needle'] },
-    sea_lion_dance: { id: 'sea_lion_dance', sprite: 'idle', webm: 'sea_lion_dance', cat: 'season', zh: '舞狮头', en: 'Cute Lion Dance', icon: '🦁', randomEligible: true, durationMs: 7900, linesZh: ['🦁 舞狮头'], linesEn: ['🦁 Cute Lion Dance'] },
-    sea_pumpkin: { id: 'sea_pumpkin', sprite: 'idle', webm: 'sea_pumpkin', cat: 'season', zh: '讨糖南瓜灯', en: 'Halloween Pumpkin', icon: '🎃', randomEligible: true, durationMs: 7900, linesZh: ['🎃 讨糖南瓜灯'], linesEn: ['🎃 Halloween Pumpkin'] },
-    sea_chrysanthemum: { id: 'sea_chrysanthemum', sprite: 'idle', webm: 'sea_chrysanthemum', cat: 'season', zh: '插茱萸赏菊', en: 'Autumn Chrysanthemum', icon: '🌼', randomEligible: true, durationMs: 7900, linesZh: ['🌼 插茱萸赏菊'], linesEn: ['🌼 Autumn Chrysanthemum'] },
-    sea_river_lantern: { id: 'sea_river_lantern', sprite: 'idle', webm: 'sea_river_lantern', cat: 'season', zh: '放河灯', en: 'Floating Lotus Lantern', icon: '🪷', randomEligible: true, durationMs: 7900, linesZh: ['🪷 放河灯'], linesEn: ['🪷 Floating Lotus Lantern'] },
-    sea_ghost: { id: 'sea_ghost', sprite: 'idle', webm: 'sea_ghost', cat: 'season', zh: '萌化小幽灵', en: 'Cute Chibi Ghost', icon: '👻', randomEligible: true, durationMs: 7900, linesZh: ['👻 萌化小幽灵'], linesEn: ['👻 Cute Chibi Ghost'] },
-    sea_christmas: { id: 'sea_christmas', sprite: 'idle', webm: 'sea_christmas', cat: 'season', zh: '装点圣诞树', en: 'Decorating Starlight Tree', icon: '🎄', randomEligible: true, durationMs: 7900, linesZh: ['🎄 装点圣诞树'], linesEn: ['🎄 Decorating Starlight Tree'] },
-    sea_sky_lantern: { id: 'sea_sky_lantern', sprite: 'idle', webm: 'sea_sky_lantern', cat: 'season', zh: '放孔明灯', en: 'Releasing Sky Lantern', icon: '🏮', randomEligible: true, durationMs: 7900, linesZh: ['🏮 放孔明灯'], linesEn: ['🏮 Releasing Sky Lantern'] },
-    sea_tangyuan: { id: 'sea_tangyuan', sprite: 'idle', webm: 'sea_tangyuan', cat: 'season', zh: '吃汤圆', en: 'Eating Sweet Tangyuan', icon: '🥣', randomEligible: true, durationMs: 7900, linesZh: ['🥣 吃汤圆'], linesEn: ['🥣 Eating Sweet Tangyuan'] },
-    sea_dumpling: { id: 'sea_dumpling', sprite: 'idle', webm: 'sea_dumpling', cat: 'season', zh: '吃饺子', en: 'Eating Steaming Dumplings', icon: '🥟', randomEligible: true, durationMs: 7900, linesZh: ['🥟 吃饺子'], linesEn: ['🥟 Eating Steaming Dumplings'] },
-    txt_what_eat: { id: 'txt_what_eat', sprite: 'idle', webm: 'txt_what_eat', cat: 'daily', zh: '是啊，吃什么', en: 'Hmm What To Eat', icon: '🍽️', randomEligible: true, durationMs: 7900, linesZh: ['🍽️ 是啊，吃什么'], linesEn: ['🍽️ Hmm What To Eat'] },
-    txt_deep_think: { id: 'txt_deep_think', sprite: 'idle', webm: 'txt_deep_think', cat: 'daily', zh: '深度思考碎碎念', en: 'Deep Think Spiral', icon: '🌌', randomEligible: true, durationMs: 7900, linesZh: ['🌌 深度思考碎碎念'], linesEn: ['🌌 Deep Think Spiral'] },
+    idle: { id: 'idle', sprite: 'idle', webm: 'idle', cat: 'core', zh: '待机呼吸休闲', en: 'Idle Breathing', icon: '', randomEligible: false, durationMs: 7900, linesZh: ['待机呼吸休闲'], linesEn: ['Idle Breathing'] },
+ turn: { id:'turn', sprite:'idle', webm:'turn', cat:'moves', zh:'东张西望', en:'Look Around', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['东张西望'], linesEn: ['Look Around'] },
+ drag: { id:'drag', sprite:'idle', webm:'drag', cat:'core', zh:'被鼠标拖拽悬空反馈', en:'Dragged Dangling', icon:'', randomEligible: false, durationMs: 7900, linesZh: ['被鼠标拖拽悬空反馈'], linesEn: ['Dragged Dangling'] },
+ click_happy: { id:'click_happy', sprite:'idle', webm:'click_happy', cat:'clicks', zh:'点击回应-开心跃动', en:'Happy Jump', icon:'', randomEligible: true, durationMs: 7900, sound:'nya', linesZh: ['点击回应-开心跃动'], linesEn: ['Happy Jump'] },
+ click_shy: { id:'click_shy', sprite:'idle', webm:'click_shy', cat:'clicks', zh:'点击回应-害羞惊讶', en:'Shy Blush', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['点击回应-害羞惊讶'], linesEn: ['Shy Blush'] },
+ click_tsundere: { id:'click_tsundere', sprite:'idle', webm:'click_tsundere', cat:'clicks', zh:'点击回应-傲娇生气', en:'Tsundere Hmph', icon:'', randomEligible: true, durationMs: 7900, sound:'hiss', linesZh: ['点击回应-傲娇生气'], linesEn: ['Tsundere Hmph'] },
+ click_tickle: { id:'click_tickle', sprite:'idle', webm:'click_tickle', cat:'clicks', zh:'点击回应-挠痒咯咯笑', en:'Tickled Giggle', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['点击回应-挠痒咯咯笑'], linesEn: ['Tickled Giggle'] },
+ click_wave: { id:'click_wave', sprite:'idle', webm:'click_wave', cat:'clicks', zh:'点击回应-元气挥手', en:'Cheerful Wave', icon:'', randomEligible: true, durationMs: 7900, sound:'nya', linesZh: ['点击回应-元气挥手'], linesEn: ['Cheerful Wave'] },
+ move_crab: { id:'move_crab', sprite:'idle', webm:'move_crab', cat:'moves', zh:'螃蟹走路', en:'Crab Walk', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['螃蟹走路'], linesEn: ['Crab Walk'] },
+ move_step: { id:'move_step', sprite:'idle', webm:'move_step', cat:'moves', zh:'原地漂浮踏步', en:'Bouncy Step', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地漂浮踏步'], linesEn: ['Bouncy Step'] },
+ move_run: { id:'move_run', sprite:'idle', webm:'move_run', cat:'moves', zh:'原地左转奔跑', en:'Sprint & Stumble', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地左转奔跑'], linesEn: ['Sprint & Stumble'] },
+ work_think: { id:'work_think', sprite:'idle', webm:'work_think', cat:'work', zh:'工作状态-思考冒泡', en:'Work Thinking', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['工作状态-思考冒泡'], linesEn: ['Work Thinking'] },
+ work_tool: { id:'work_tool', sprite:'idle', webm:'work_tool', cat:'work', zh:'工作状态-忙碌点按', en:'Work Tooling', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['工作状态-忙碌点按'], linesEn: ['Work Tooling'] },
+ fireworks: { id:'fireworks', sprite:'idle', webm:'fireworks', cat:'season', zh:'放烟花', en:'Fireworks', icon:'', randomEligible: true, durationMs: 7900, sound:'nya', linesZh: ['放烟花'], linesEn: ['Fireworks'] },
+ eat_token: { id:'eat_token', sprite:'idle', webm:'eat_token', cat:'eat', zh:'吃Token', en:'Munch Tokens', icon:'', randomEligible: true, durationMs: 7900, sound:'nom', linesZh: ['吃Token'], linesEn: ['Munch Tokens'] },
+ work_result: { id:'work_result', sprite:'idle', webm:'work_result', cat:'work', zh:'工作状态-清点归档', en:'Work Archiving', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['工作状态-清点归档'], linesEn: ['Work Archiving'] },
+ work_wait: { id:'work_wait', sprite:'idle', webm:'work_wait', cat:'work', zh:'工作状态-原地踱步张望', en:'Work Waiting', icon:'', randomEligible: true, durationMs: 7900, sound:'alert', linesZh: ['工作状态-原地踱步张望'], linesEn: ['Work Waiting'] },
+ work_success: { id:'work_success', sprite:'idle', webm:'work_success', cat:'work', zh:'工作状态-雀跃庆祝', en:'Work Success', icon:'', randomEligible: true, durationMs: 7900, sound:'nya', linesZh: ['工作状态-雀跃庆祝'], linesEn: ['Work Success'] },
+ work_error: { id:'work_error', sprite:'idle', webm:'work_error', cat:'work', zh:'工作状态-垂头叹气冒汗', en:'Work Error', icon:'', randomEligible: true, durationMs: 7900, sound:'alert', linesZh: ['工作状态-垂头叹气冒汗'], linesEn: ['Work Error'] },
+ bal_full: { id:'bal_full', sprite:'idle', webm:'bal_full', cat:'balance', zh:'余额-钱袋满溢', en:'Balance Overflowing', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['余额-钱袋满溢'], linesEn: ['Balance Overflowing'] },
+ bal_jingling: { id:'bal_jingling', sprite:'idle', webm:'bal_jingling', cat:'balance', zh:'余额-金袋叮当', en:'Balance Jingling', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['余额-金袋叮当'], linesEn: ['Balance Jingling'] },
+ bal_normal: { id:'bal_normal', sprite:'idle', webm:'bal_normal', cat:'balance', zh:'余额-钱袋如常', en:'Balance Steady', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['余额-钱袋如常'], linesEn: ['Balance Steady'] },
+ bal_frown: { id:'bal_frown', sprite:'idle', webm:'bal_frown', cat:'balance', zh:'余额-数金皱眉', en:'Balance Counting', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['余额-数金皱眉'], linesEn: ['Balance Counting'] },
+ bal_empty: { id:'bal_empty', sprite:'idle', webm:'bal_empty', cat:'balance', zh:'余额-袋空如洗', en:'Balance Almost Empty', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['余额-袋空如洗'], linesEn: ['Balance Almost Empty'] },
+ bal_zero: { id:'bal_zero', sprite:'idle', webm:'bal_zero', cat:'balance', zh:'余额-分文不剩', en:'Balance Zero', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['余额-分文不剩'], linesEn: ['Balance Zero'] },
+ whisper_wipe: { id:'whisper_wipe', sprite:'idle', webm:'whisper_wipe', cat:'whisper', zh:'碎碎念-擦桌碎碎念', en:'Whisper Wiping', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['碎碎念-擦桌碎碎念'], linesEn: ['Whisper Wiping'] },
+ whisper_daydream: { id:'whisper_daydream', sprite:'idle', webm:'whisper_daydream', cat:'whisper', zh:'碎碎念-发呆碎碎念', en:'Whisper Daydreaming', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['碎碎念-发呆碎碎念'], linesEn: ['Whisper Daydreaming'] },
+ whisper_screen: { id:'whisper_screen', sprite:'idle', webm:'whisper_screen', cat:'whisper', zh:'碎碎念-对屏碎碎念', en:'Whisper To Screen', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['碎碎念-对屏碎碎念'], linesEn: ['Whisper To Screen'] },
+ act_hum: { id:'act_hum', sprite:'idle', webm:'act_hum', cat:'daily', zh:'悠闲哼歌', en:'Relaxed Humming', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['悠闲哼歌'], linesEn: ['Relaxed Humming'] },
+ act_stretch: { id:'act_stretch', sprite:'idle', webm:'act_stretch', cat:'daily', zh:'超大伸懒腰', en:'Big Stretch', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['超大伸懒腰'], linesEn: ['Big Stretch'] },
+ act_knock: { id:'act_knock', sprite:'idle', webm:'act_knock', cat:'daily', zh:'原地敲击桌面互动', en:'Knock Screen', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地敲击桌面互动'], linesEn: ['Knock Screen'] },
+ act_squish: { id:'act_squish', sprite:'idle', webm:'act_squish', cat:'daily', zh:'原地重力下蹲压缩', en:'Squish Bounce', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地重力下蹲压缩'], linesEn: ['Squish Bounce'] },
+ act_yawn: { id:'act_yawn', sprite:'idle', webm:'act_yawn', cat:'daily', zh:'哈欠连天', en:'Sleepy Yawn', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['哈欠连天'], linesEn: ['Sleepy Yawn'] },
+ act_nap: { id:'act_nap', sprite:'idle', webm:'act_nap', cat:'daily', zh:'原地小憩沉眠', en:'Cozy Catnap', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地小憩沉眠'], linesEn: ['Cozy Catnap'] },
+ act_curtsy: { id:'act_curtsy', sprite:'idle', webm:'act_curtsy', cat:'daily', zh:'星光礼裙屈膝礼', en:'Starlight Curtsy', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['星光礼裙屈膝礼'], linesEn: ['Starlight Curtsy'] },
+ act_startled: { id:'act_startled', sprite:'idle', webm:'act_startled', cat:'daily', zh:'被吓一跳', en:'Startled Jump', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['被吓一跳'], linesEn: ['Startled Jump'] },
+ act_spin: { id:'act_spin', sprite:'idle', webm:'act_spin', cat:'daily', zh:'小幅度原地360度旋转展示', en:'360 Twirl Showcase', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['小幅度原地360度旋转展示'], linesEn: ['360 Twirl Showcase'] },
+ act_sneak_snack: { id:'act_sneak_snack', sprite:'idle', webm:'act_sneak_snack', cat:'daily', zh:'偷吃零食被抓住', en:'Caught Snacking', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['偷吃零食被抓住'], linesEn: ['Caught Snacking'] },
+ act_tail_pat: { id:'act_tail_pat', sprite:'idle', webm:'act_tail_pat', cat:'daily', zh:'蓬松猫尾拍地玩耍', en:'Fluffy Tail Thump', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['蓬松猫尾拍地玩耍'], linesEn: ['Fluffy Tail Thump'] },
+ act_doze_wake: { id:'act_doze_wake', sprite:'idle', webm:'act_doze_wake', cat:'daily', zh:'打瞌睡被惊醒', en:'Dozing Startled Awake', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['打瞌睡被惊醒'], linesEn: ['Dozing Startled Awake'] },
+ act_mirror: { id:'act_mirror', sprite:'idle', webm:'act_mirror', cat:'daily', zh:'照镜子', en:'Hand Mirror', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['照镜子'], linesEn: ['Hand Mirror'] },
+ act_outfit_try: { id:'act_outfit_try', sprite:'idle', webm:'act_outfit_try', cat:'daily', zh:'整体换装试色', en:'Starlight Outfit Shimmer', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['整体换装试色'], linesEn: ['Starlight Outfit Shimmer'] },
+ act_note: { id:'act_note', sprite:'idle', webm:'act_note', cat:'daily', zh:'轻快记录', en:'Quick Notes', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['轻快记录'], linesEn: ['Quick Notes'] },
+ act_code: { id:'act_code', sprite:'idle', webm:'act_code', cat:'daily', zh:'写代码', en:'Coding Hologram', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['写代码'], linesEn: ['Coding Hologram'] },
+ act_fan: { id:'act_fan', sprite:'idle', webm:'act_fan', cat:'daily', zh:'摇扇纳凉', en:'Cooling Folding Fan', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['摇扇纳凉'], linesEn: ['Cooling Folding Fan'] },
+ act_brush_teeth: { id:'act_brush_teeth', sprite:'idle', webm:'act_brush_teeth', cat:'daily', zh:'晨间刷牙', en:'Morning Toothbrush', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['晨间刷牙'], linesEn: ['Morning Toothbrush'] },
+ play_cube: { id:'play_cube', sprite:'idle', webm:'play_cube', cat:'play', zh:'原地专心玩魔方', en:'Rubik Cube', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地专心玩魔方'], linesEn: ['Rubik Cube'] },
+ play_car: { id:'play_car', sprite:'idle', webm:'play_car', cat:'play', zh:'原地蹲下玩玩具汽车', en:'Toy Car Play', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地蹲下玩玩具汽车'], linesEn: ['Toy Car Play'] },
+ play_bubbles: { id:'play_bubbles', sprite:'idle', webm:'play_bubbles', cat:'play', zh:'星光泡泡魔法', en:'Starlight Bubbles', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['星光泡泡魔法'], linesEn: ['Starlight Bubbles'] },
+ play_pop_orb: { id:'play_pop_orb', sprite:'idle', webm:'play_pop_orb', cat:'play', zh:'原地跳跃抓碎头顶物品', en:'Jump Pop Star Orb', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['原地跳跃抓碎头顶物品'], linesEn: ['Jump Pop Star Orb'] },
+ play_gamer_rage: { id:'play_gamer_rage', sprite:'idle', webm:'play_gamer_rage', cat:'play', zh:'玩游戏气急败坏', en:'Gamer Rage Cute', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['玩游戏气急败坏'], linesEn: ['Gamer Rage Cute'] },
+ play_watergun: { id:'play_watergun', sprite:'idle', webm:'play_watergun', cat:'play', zh:'玩水枪', en:'Water Squirt Gun', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['玩水枪'], linesEn: ['Water Squirt Gun'] },
+ play_violin: { id:'play_violin', sprite:'idle', webm:'play_violin', cat:'play', zh:'小提琴演奏', en:'Violin Recital', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['小提琴演奏'], linesEn: ['Violin Recital'] },
+ play_gemini_stars: { id:'play_gemini_stars', sprite:'idle', webm:'play_gemini_stars', cat:'play', zh:'双子星召唤术', en:'Twin Star Summon', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['双子星召唤术'], linesEn: ['Twin Star Summon'] },
+ play_waltz: { id:'play_waltz', sprite:'idle', webm:'play_waltz', cat:'play', zh:'优雅星光华尔兹', en:'Starlight Waltz', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['优雅星光华尔兹'], linesEn: ['Starlight Waltz'] },
+ play_swing_dance: { id:'play_swing_dance', sprite:'idle', webm:'play_swing_dance', cat:'play', zh:'轻快摇摆舞', en:'Upbeat Swing Dance', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['轻快摇摆舞'], linesEn: ['Upbeat Swing Dance'] },
+ play_idol_dance: { id:'play_idol_dance', sprite:'idle', webm:'play_idol_dance', cat:'play', zh:'可爱宅舞', en:'Cute Idol Dance', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['可爱宅舞'], linesEn: ['Cute Idol Dance'] },
+ play_balloon: { id:'play_balloon', sprite:'idle', webm:'play_balloon', cat:'play', zh:'吹气球', en:'Blowing Balloon', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吹气球'], linesEn: ['Blowing Balloon'] },
+ play_animals: { id:'play_animals', sprite:'idle', webm:'play_animals', cat:'play', zh:'动物环绕', en:'Cute Critters Around', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['动物环绕'], linesEn: ['Cute Critters Around'] },
+ play_kite: { id:'play_kite', sprite:'idle', webm:'play_kite', cat:'play', zh:'放风筝', en:'Flying Star Kite', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['放风筝'], linesEn: ['Flying Star Kite'] },
+ play_gift: { id:'play_gift', sprite:'idle', webm:'play_gift', cat:'play', zh:'拆礼物', en:'Unwrapping Gift', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['拆礼物'], linesEn: ['Unwrapping Gift'] },
+ play_dove: { id:'play_dove', sprite:'idle', webm:'play_dove', cat:'play', zh:'变鸽子', en:'Magician Dove Trick', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['变鸽子'], linesEn: ['Magician Dove Trick'] },
+ play_cards: { id:'play_cards', sprite:'idle', webm:'play_cards', cat:'play', zh:'扑克魔术', en:'Playing Card Magic', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['扑克魔术'], linesEn: ['Playing Card Magic'] },
+ play_top: { id:'play_top', sprite:'idle', webm:'play_top', cat:'play', zh:'抽陀螺', en:'Spinning Top', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['抽陀螺'], linesEn: ['Spinning Top'] },
+ play_flute: { id:'play_flute', sprite:'idle', webm:'play_flute', cat:'play', zh:'吹笛子', en:'Crystal Flute', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吹笛子'], linesEn: ['Crystal Flute'] },
+ play_butterflies: { id:'play_butterflies', sprite:'idle', webm:'play_butterflies', cat:'play', zh:'蝴蝶蜜蜂环绕头顶开花', en:'Butterflies & Blossoms', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['蝴蝶蜜蜂环绕头顶开花'], linesEn: ['Butterflies & Blossoms'] },
+ play_pet_cat: { id:'play_pet_cat', sprite:'idle', webm:'play_pet_cat', cat:'play', zh:'撸猫', en:'Petting Kitty', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['撸猫'], linesEn: ['Petting Kitty'] },
+ play_magic_flower: { id:'play_magic_flower', sprite:'idle', webm:'play_magic_flower', cat:'play', zh:'凭空生花', en:'Conjuring Star Flowers', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['凭空生花'], linesEn: ['Conjuring Star Flowers'] },
+ play_rocking_horse: { id:'play_rocking_horse', sprite:'idle', webm:'play_rocking_horse', cat:'play', zh:'骑木马', en:'Rocking Horse', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['骑木马'], linesEn: ['Rocking Horse'] },
+ play_juggle: { id:'play_juggle', sprite:'idle', webm:'play_juggle', cat:'play', zh:'三球抛接', en:'Juggling Three Balls', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['三球抛接'], linesEn: ['Juggling Three Balls'] },
+ play_shuttlecock: { id:'play_shuttlecock', sprite:'idle', webm:'play_shuttlecock', cat:'play', zh:'踢毽子', en:'Kicking Shuttlecock', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['踢毽子'], linesEn: ['Kicking Shuttlecock'] },
+ play_gomoku: { id:'play_gomoku', sprite:'idle', webm:'play_gomoku', cat:'play', zh:'下五子棋', en:'Board Game Strategy', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['下五子棋'], linesEn: ['Board Game Strategy'] },
+ play_swing: { id:'play_swing', sprite:'idle', webm:'play_swing', cat:'play', zh:'荡秋千', en:'Starlight Swing', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['荡秋千'], linesEn: ['Starlight Swing'] },
+ eat_rice: { id:'eat_rice', sprite:'idle', webm:'eat_rice', cat:'eat', zh:'吃白饭', en:'Eating Rice Bowl', icon:'', randomEligible: true, durationMs: 7900, sound:'nom', linesZh: ['吃白饭'], linesEn: ['Eating Rice Bowl'] },
+ eat_snack: { id:'eat_snack', sprite:'idle', webm:'eat_snack', cat:'eat', zh:'大口吃零食', en:'Munching Chips', icon:'', randomEligible: true, durationMs: 7900, sound:'nom', linesZh: ['大口吃零食'], linesEn: ['Munching Chips'] },
+ eat_breakfast: { id:'eat_breakfast', sprite:'idle', webm:'eat_breakfast', cat:'eat', zh:'吃早餐', en:'Eating Breakfast', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃早餐'], linesEn: ['Eating Breakfast'] },
+ eat_lunch: { id:'eat_lunch', sprite:'idle', webm:'eat_lunch', cat:'eat', zh:'吃午餐', en:'Eating Bento Lunch', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃午餐'], linesEn: ['Eating Bento Lunch'] },
+ eat_dinner: { id:'eat_dinner', sprite:'idle', webm:'eat_dinner', cat:'eat', zh:'吃晚餐', en:'Eating Cozy Dinner', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃晚餐'], linesEn: ['Eating Cozy Dinner'] },
+ eat_icecream: { id:'eat_icecream', sprite:'idle', webm:'eat_icecream', cat:'eat', zh:'吃冰淇淋融化', en:'Melting Ice Cream', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃冰淇淋融化'], linesEn: ['Melting Ice Cream'] },
+ eat_crab: { id:'eat_crab', sprite:'idle', webm:'eat_crab', cat:'eat', zh:'吃大闸蟹', en:'Eating Golden Crab', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃大闸蟹'], linesEn: ['Eating Golden Crab'] },
+ eat_tanghulu: { id:'eat_tanghulu', sprite:'idle', webm:'eat_tanghulu', cat:'eat', zh:'吃糖葫芦', en:'Eating Tanghulu', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃糖葫芦'], linesEn: ['Eating Tanghulu'] },
+ eat_noodles: { id:'eat_noodles', sprite:'idle', webm:'eat_noodles', cat:'eat', zh:'吃长寿面', en:'Slurping Longevity Noodles', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃长寿面'], linesEn: ['Slurping Longevity Noodles'] },
+ eat_watermelon: { id:'eat_watermelon', sprite:'idle', webm:'eat_watermelon', cat:'eat', zh:'吃西瓜', en:'Eating Golden Watermelon', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃西瓜'], linesEn: ['Eating Golden Watermelon'] },
+ eat_hotpot: { id:'eat_hotpot', sprite:'idle', webm:'eat_hotpot', cat:'eat', zh:'涮火锅', en:'Enjoying Hotpot', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['涮火锅'], linesEn: ['Enjoying Hotpot'] },
+ sea_leaves: { id:'sea_leaves', sprite:'idle', webm:'sea_leaves', cat:'season', zh:'被落叶淹没', en:'Autumn Leaves Shower', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['被落叶淹没'], linesEn: ['Autumn Leaves Shower'] },
+ sea_mooncake: { id:'sea_mooncake', sprite:'idle', webm:'sea_mooncake', cat:'season', zh:'中秋赏月吃月饼', en:'Mid-Autumn Mooncake', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['中秋赏月吃月饼'], linesEn: ['Mid-Autumn Mooncake'] },
+ sea_snowman: { id:'sea_snowman', sprite:'idle', webm:'sea_snowman', cat:'season', zh:'堆雪人', en:'Building Snowman', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['堆雪人'], linesEn: ['Building Snowman'] },
+ sea_zongzi: { id:'sea_zongzi', sprite:'idle', webm:'sea_zongzi', cat:'season', zh:'吃粽子', en:'Eating Dragon Boat Zongzi', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃粽子'], linesEn: ['Eating Dragon Boat Zongzi'] },
+ sea_niangao: { id:'sea_niangao', sprite:'idle', webm:'sea_niangao', cat:'season', zh:'吃年糕', en:'Eating New Year Cake', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃年糕'], linesEn: ['Eating New Year Cake'] },
+ sea_qingtuan: { id:'sea_qingtuan', sprite:'idle', webm:'sea_qingtuan', cat:'season', zh:'吃青团', en:'Eating Spring Mochi', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃青团'], linesEn: ['Eating Spring Mochi'] },
+ sea_laba: { id:'sea_laba', sprite:'idle', webm:'sea_laba', cat:'season', zh:'吃腊八粥', en:'Eating Laba Porridge', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃腊八粥'], linesEn: ['Eating Laba Porridge'] },
+ sea_chongyang: { id:'sea_chongyang', sprite:'idle', webm:'sea_chongyang', cat:'season', zh:'吃重阳糕', en:'Eating Double Ninth Cake', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃重阳糕'], linesEn: ['Eating Double Ninth Cake'] },
+ sea_hongbao: { id:'sea_hongbao', sprite:'idle', webm:'sea_hongbao', cat:'season', zh:'收红包', en:'Receiving Red Envelope', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['收红包'], linesEn: ['Receiving Red Envelope'] },
+ sea_fu: { id:'sea_fu', sprite:'idle', webm:'sea_fu', cat:'season', zh:'写福字', en:'Writing Calligraphy Fu', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['写福字'], linesEn: ['Writing Calligraphy Fu'] },
+ sea_qixi: { id:'sea_qixi', sprite:'idle', webm:'sea_qixi', cat:'season', zh:'穿针乞巧', en:'Qixi Threading Needle', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['穿针乞巧'], linesEn: ['Qixi Threading Needle'] },
+ sea_lion_dance: { id:'sea_lion_dance', sprite:'idle', webm:'sea_lion_dance', cat:'season', zh:'舞狮头', en:'Cute Lion Dance', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['舞狮头'], linesEn: ['Cute Lion Dance'] },
+ sea_pumpkin: { id:'sea_pumpkin', sprite:'idle', webm:'sea_pumpkin', cat:'season', zh:'讨糖南瓜灯', en:'Halloween Pumpkin', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['讨糖南瓜灯'], linesEn: ['Halloween Pumpkin'] },
+ sea_chrysanthemum: { id:'sea_chrysanthemum', sprite:'idle', webm:'sea_chrysanthemum', cat:'season', zh:'插茱萸赏菊', en:'Autumn Chrysanthemum', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['插茱萸赏菊'], linesEn: ['Autumn Chrysanthemum'] },
+ sea_river_lantern: { id:'sea_river_lantern', sprite:'idle', webm:'sea_river_lantern', cat:'season', zh:'放河灯', en:'Floating Lotus Lantern', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['放河灯'], linesEn: ['Floating Lotus Lantern'] },
+ sea_ghost: { id:'sea_ghost', sprite:'idle', webm:'sea_ghost', cat:'season', zh:'萌化小幽灵', en:'Cute Chibi Ghost', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['萌化小幽灵'], linesEn: ['Cute Chibi Ghost'] },
+ sea_christmas: { id:'sea_christmas', sprite:'idle', webm:'sea_christmas', cat:'season', zh:'装点圣诞树', en:'Decorating Starlight Tree', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['装点圣诞树'], linesEn: ['Decorating Starlight Tree'] },
+ sea_sky_lantern: { id:'sea_sky_lantern', sprite:'idle', webm:'sea_sky_lantern', cat:'season', zh:'放孔明灯', en:'Releasing Sky Lantern', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['放孔明灯'], linesEn: ['Releasing Sky Lantern'] },
+ sea_tangyuan: { id:'sea_tangyuan', sprite:'idle', webm:'sea_tangyuan', cat:'season', zh:'吃汤圆', en:'Eating Sweet Tangyuan', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃汤圆'], linesEn: ['Eating Sweet Tangyuan'] },
+ sea_dumpling: { id:'sea_dumpling', sprite:'idle', webm:'sea_dumpling', cat:'season', zh:'吃饺子', en:'Eating Steaming Dumplings', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['吃饺子'], linesEn: ['Eating Steaming Dumplings'] },
+ txt_what_eat: { id:'txt_what_eat', sprite:'idle', webm:'txt_what_eat', cat:'daily', zh:'是啊，吃什么', en:'Hmm What To Eat', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['是啊，吃什么'], linesEn: ['Hmm What To Eat'] },
+ txt_deep_think: { id:'txt_deep_think', sprite:'idle', webm:'txt_deep_think', cat:'daily', zh:'深度思考碎碎念', en:'Deep Think Spiral', icon:'', randomEligible: true, durationMs: 7900, linesZh: ['深度思考碎碎念'], linesEn: ['Deep Think Spiral'] },
   };
 
   const RANDOM_ACTION_IDS = Object.values(ACTIONS).filter((a) => a.randomEligible).map((a) => a.id);
@@ -384,7 +384,7 @@
   let overrideUntil = 0;
   let workState = 'idle'; // 'idle' | 'think' | 'wait'
   let sleeping = false;
-  let activeMenuTab = 'random'; // 'random' | 'actions' | 'settings'
+  let activeMenuTab = 'actions'; // 'actions' | 'random' | 'settings'
   let activeCatFilter = 'all';
   let roamActionId = 'move_step';
   const recentRandomIds = [];
@@ -488,6 +488,16 @@
     return isZh() ? zh : en;
   }
 
+  const UI_ICONS = Object.freeze({
+    close: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    play: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>',
+    pulse: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
+    chart: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>',
+    shuffle: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+    dock: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>',
+    refresh: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5"/></svg>',
+  });
+
   function isDarkTheme() {
     const root = document.documentElement;
     const body = document.body;
@@ -504,6 +514,117 @@
       }
     } catch {}
     return false;
+  }
+
+  function normalizeCssColorValue(raw) {
+    const val = String(raw || '').trim();
+    if (!val || val === 'none' || val === 'transparent' || val === 'initial' || val === 'inherit') return '';
+    if (/^\d+(?:\.\d+)?\s+\d+(?:\.\d+)?%\s+\d+(?:\.\d+)?%(?:\s*\/\s*[\d.%]+)?$/.test(val)) {
+      return `hsl(${val})`;
+    }
+    return val;
+  }
+
+  function readHostCssVar(names) {
+    const targets = [document.documentElement, document.body].filter(Boolean);
+    for (const name of names) {
+      for (const el of targets) {
+        try {
+          const val = normalizeCssColorValue(getComputedStyle(el).getPropertyValue(name));
+          if (val) return val;
+        } catch {}
+      }
+    }
+    return '';
+  }
+
+  function resolveOnColorForCss(cssColor, fallbackDark) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 1;
+      c.height = 1;
+      const ctx = c.getContext('2d');
+      if (!ctx) return fallbackDark ? '#141418' : '#ffffff';
+      ctx.fillStyle = cssColor;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      return lum > 0.56 ? '#141418' : '#ffffff';
+    } catch {
+      return fallbackDark ? '#141418' : '#ffffff';
+    }
+  }
+
+  const MD3_TOKEN_NAMES = [
+    '--md-sys-color-surface',
+    '--md-sys-color-surface-container',
+    '--md-sys-color-surface-container-high',
+    '--md-sys-color-surface-container-highest',
+    '--md-sys-color-on-surface',
+    '--md-sys-color-on-surface-variant',
+    '--md-sys-color-primary',
+    '--md-sys-color-on-primary',
+    '--md-sys-color-secondary-container',
+    '--md-sys-color-on-secondary-container',
+    '--md-sys-color-outline',
+    '--md-sys-color-outline-variant',
+  ];
+
+  function syncHostThemeTokens() {
+    if (disposed) return;
+    const dark = isDarkTheme();
+    const embedPanel = embeddedHostEl?.querySelector('.agp-embed-panel') || null;
+    const targets = [rootEl, menuEl, embedPanel].filter(Boolean);
+    for (const el of targets) {
+      el.classList.toggle('is-dark', dark);
+      el.style.colorScheme = dark ? 'dark' : 'light';
+    }
+    if (rootEl) {
+      rootEl.style.setProperty('--agp-bubble-alpha', String(prefs.bubbleOpacity ?? 0.86));
+    }
+
+    if (prefs.themeSyncEnabled === false) {
+      for (const el of targets) {
+        for (const prop of MD3_TOKEN_NAMES) el.style.removeProperty(prop);
+      }
+      return;
+    }
+
+    const bg = readHostCssVar(['--background', '--vscode-editor-background']);
+    const card = readHostCssVar(['--card', '--vscode-sideBar-background']) || bg;
+    const fg = readHostCssVar(['--foreground', '--vscode-editor-foreground']);
+    const primary = readHostCssVar(['--primary', '--vscode-focusBorder', '--vscode-button-background']);
+    const border = readHostCssVar(['--border', '--vscode-panel-border']);
+
+    const overrides = {};
+    if (card && fg) {
+      overrides['--md-sys-color-surface'] = card;
+      overrides['--md-sys-color-surface-container'] = `color-mix(in oklab, ${card} 94%, ${fg} 6%)`;
+      overrides['--md-sys-color-surface-container-high'] = `color-mix(in oklab, ${card} 89%, ${fg} 11%)`;
+      overrides['--md-sys-color-surface-container-highest'] = `color-mix(in oklab, ${card} 83%, ${fg} 17%)`;
+      overrides['--md-sys-color-on-surface'] = fg;
+      overrides['--md-sys-color-on-surface-variant'] = `color-mix(in oklab, ${fg} 72%, ${card} 28%)`;
+    }
+    if (primary) {
+      const baseSurface = card || (dark ? '#141418' : '#fdfbff');
+      overrides['--md-sys-color-primary'] = primary;
+      overrides['--md-sys-color-on-primary'] = resolveOnColorForCss(primary, dark);
+      overrides['--md-sys-color-secondary-container'] = `color-mix(in oklab, ${primary} ${dark ? '24%' : '15%'}, ${baseSurface})`;
+      overrides['--md-sys-color-on-secondary-container'] = fg || (dark ? '#e6e1e5' : '#1c1b1f');
+    }
+    if (border) {
+      overrides['--md-sys-color-outline-variant'] = border;
+      if (fg) {
+        overrides['--md-sys-color-outline'] = `color-mix(in oklab, ${border} 65%, ${fg} 35%)`;
+      }
+    }
+
+    for (const el of targets) {
+      for (const prop of MD3_TOKEN_NAMES) {
+        if (overrides[prop]) el.style.setProperty(prop, overrides[prop]);
+        else el.style.removeProperty(prop);
+      }
+    }
   }
 
   function clampSize(val) {
@@ -599,6 +720,7 @@
     if (prefs.dndMode && bubbleEl) bubbleEl.classList.remove('show');
     if (!prefs.roamEnabled || prefs.fixedMode) roamMode = 'idle';
     syncBubbleToggleUi();
+    syncHostThemeTokens();
     applyFestivalVisual(false);
     if (prefs.positionMode === 'free' && typeof prefs.rx === 'number' && typeof prefs.ry === 'number') {
       const c = clampCoords(prefs.rx * window.innerWidth, prefs.ry * window.innerHeight);
@@ -736,7 +858,7 @@
           if (showToast) {
             const sc = Object.keys(assetManifest.sprites).length;
             const wc = Object.keys(assetManifest.webm).length;
-            showBubble(t(`✨ 已重新扫描素材：${sc} 帧高清立绘 · ${wc} 个 24fps 透明动画`, `✨ Rescanned: ${sc} HD sprites · ${wc} 24fps WebMs`), 3600);
+            showBubble(t(`已重新扫描素材 · ${sc} 帧立绘 · ${wc} 个动画`, `Rescanned: ${sc} sprites · ${wc} clips`), 3600, { force: true });
           }
         }
         return true;
@@ -1384,150 +1506,163 @@
       #agy-gemini-pet-root.bubbles-off .agp-bubble:not(.force-show),
       #agy-gemini-pet-root.bubbles-off .agp-status-pill { display: none !important; }
 
+      /* Material Design 3 系统令牌 */
+      #agy-gemini-pet-root,
+      #agy-gemini-pet-menu,
+      .agp-embed-panel {
+        --md-sys-color-surface: #fdfbff;
+        --md-sys-color-surface-container: #f3eff7;
+        --md-sys-color-surface-container-high: #ede8f2;
+        --md-sys-color-surface-container-highest: #e6e0ec;
+        --md-sys-color-on-surface: #1c1b1f;
+        --md-sys-color-on-surface-variant: #49454f;
+        --md-sys-color-primary: #4c5d9e;
+        --md-sys-color-on-primary: #ffffff;
+        --md-sys-color-secondary-container: #dce2f9;
+        --md-sys-color-on-secondary-container: #141b2c;
+        --md-sys-color-outline: #79747e;
+        --md-sys-color-outline-variant: #cac4d0;
+        --md-sys-color-error: #b3261e;
+        --md-sys-color-error-container: #f9dedc;
+        --md-sys-color-on-error-container: #410e0b;
+        color-scheme: light;
+      }
+      #agy-gemini-pet-root.is-dark,
+      #agy-gemini-pet-menu.is-dark,
+      .agp-embed-panel.is-dark {
+        --md-sys-color-surface: #141418;
+        --md-sys-color-surface-container: #1d1d22;
+        --md-sys-color-surface-container-high: #26262c;
+        --md-sys-color-surface-container-highest: #303038;
+        --md-sys-color-on-surface: #e6e1e5;
+        --md-sys-color-on-surface-variant: #c4c0ca;
+        --md-sys-color-primary: #b4c5ff;
+        --md-sys-color-on-primary: #142b62;
+        --md-sys-color-secondary-container: #384463;
+        --md-sys-color-on-secondary-container: #dce2f9;
+        --md-sys-color-outline: #938f99;
+        --md-sys-color-outline-variant: #46444e;
+        --md-sys-color-error: #f2b8b5;
+        --md-sys-color-error-container: #8c1d18;
+        --md-sys-color-on-error-container: #f9dedc;
+        color-scheme: dark;
+      }
+
+      .agp-ico {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
       /* 状态徽章 */
       #agy-gemini-pet-root .agp-status-pill {
         position: absolute;
         right: -4px;
         top: -4px;
-        padding: 1px 6px;
+        padding: 2px 7px;
         border-radius: 999px;
-        font-size: 9.5px;
-        font-weight: 600;
-        color: #f8f4ff;
-        background: linear-gradient(145deg, rgba(108, 76, 198, 0.88), rgba(66, 44, 134, 0.88));
-        border: 1px solid rgba(212, 190, 255, 0.56);
-        box-shadow: 0 2px 8px rgba(34, 18, 76, 0.28);
+        font-family: "PingFang SC", "Segoe UI", system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--md-sys-color-on-secondary-container);
+        background: var(--md-sys-color-secondary-container);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
         opacity: 0;
-        transform: scale(0.85);
-        transition: opacity 0.18s ease, transform 0.18s ease;
+        transform: scale(0.9);
+        transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
         pointer-events: none;
         z-index: 6;
         white-space: nowrap;
       }
       #agy-gemini-pet-root .agp-status-pill.show { opacity: 1; transform: scale(1); }
       #agy-gemini-pet-root .agp-status-pill.is-alert {
-        color: #fff3d6;
-        border-color: rgba(246, 206, 126, 0.82);
-        background: linear-gradient(145deg, rgba(176, 98, 44, 0.92), rgba(114, 54, 42, 0.92));
+        color: var(--md-sys-color-on-error-container);
+        border-color: var(--md-sys-color-error);
+        background: var(--md-sys-color-error-container);
       }
 
-      /* 紫水晶磨砂对话气泡（浅/深双主题优雅自适应，锚定头顶并动态防右边界裁切） */
+      /* Material Design 3 磨砂气泡 */
       #agy-gemini-pet-root .agp-bubble {
         position: absolute;
         left: calc(50% + var(--agp-bubble-shift-x, 0px));
         bottom: calc(100% + 10px);
-        transform: translateX(-50%) translateY(6px) scale(0.94);
+        transform: translateX(-50%) translateY(6px) scale(0.96);
         width: max-content;
-        min-width: 92px;
-        max-width: 224px;
+        min-width: 96px;
+        max-width: 256px;
         box-sizing: content-box;
-        padding: 6px 11px 7px;
-        border-radius: 13px;
-        background: rgba(255, 252, 255, 0.94);
-        color: #2b2144;
-        border: 1px solid rgba(154, 122, 232, 0.36);
-        box-shadow: 0 6px 18px rgba(54, 34, 108, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(10px);
-        font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", system-ui, sans-serif;
-        font-size: 11.5px;
-        font-weight: 500;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: color-mix(in oklab, var(--md-sys-color-surface-container-high) 94%, transparent);
+        color: var(--md-sys-color-on-surface);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+        backdrop-filter: blur(12px);
+        font-family: "PingFang SC", "Segoe UI", system-ui, sans-serif;
+        font-size: 12.5px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
         line-height: 1.48;
-        text-align: center;
+        text-align: left;
+        white-space: pre-line;
         overflow-wrap: break-word;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
         z-index: 7;
       }
-      #agy-gemini-pet-root.is-dark .agp-bubble {
-        background:
-          radial-gradient(100% 80% at 18% 0%, rgba(196, 162, 255, 0.24), transparent 62%),
-          linear-gradient(150deg, rgba(64, 44, 118, var(--agp-bubble-alpha, 0.84)), rgba(36, 24, 74, var(--agp-bubble-alpha, 0.86)));
-        color: #f7f2ff;
-        border-color: rgba(202, 178, 255, 0.52);
-        box-shadow: 0 6px 20px rgba(18, 10, 44, 0.44), inset 0 1px 0 rgba(244, 232, 255, 0.26);
-        text-shadow: 0 1px 2px rgba(20, 10, 48, 0.5);
-      }
-      #agy-gemini-pet-root .agp-bubble::before {
-        content: "✦";
-        position: absolute;
-        top: -7px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 9px;
-        line-height: 12px;
-        color: #d97706;
-        text-shadow: 0 0 6px rgba(217, 119, 6, 0.45);
-      }
-      #agy-gemini-pet-root.is-dark .agp-bubble::before {
-        color: #f6e2b4;
-        text-shadow: 0 0 8px rgba(196, 162, 255, 0.85);
-      }
       #agy-gemini-pet-root .agp-bubble.show {
-        opacity: 1;
+        opacity: var(--agp-bubble-alpha, 0.94);
         transform: translateX(-50%) translateY(0) scale(1);
       }
+      #agy-gemini-pet-root .agp-bubble.force-show {
+        display: block !important;
+      }
       #agy-gemini-pet-root .agp-bubble.is-alert {
-        border-color: rgba(235, 166, 74, 0.82);
-        box-shadow: 0 6px 20px rgba(217, 119, 6, 0.24);
+        background: color-mix(in oklab, var(--md-sys-color-error-container) 94%, transparent);
+        color: var(--md-sys-color-on-error-container);
+        border-color: var(--md-sys-color-error);
       }
 
-      /* 增强套件控制中心嵌入式桌宠设置面板 */
+      /* 嵌入式设置面板 */
       .agp-embed-panel {
-        border-radius: 12px;
-        border: 1px solid rgba(148, 118, 224, 0.24);
-        background: rgba(148, 118, 224, 0.04);
+        border-radius: 16px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        font-family: "PingFang SC", "Segoe UI", system-ui, sans-serif;
+        font-size: 12.5px;
         overflow: hidden;
       }
       .agp-embed-panel * { box-sizing: border-box; }
-      .agp-embed-panel .agp-m-tabs {
-        padding: 7px 10px;
-      }
-      .agp-embed-panel.is-dark .agp-m-tab.active {
-        color: #e2d4ff;
-        background: rgba(167, 139, 250, 0.22);
-      }
       .agp-embed-panel .agp-m-body {
         max-height: none;
         overflow: visible;
-        padding: 10px 12px 12px;
+        padding: 12px 14px 14px;
       }
       .agp-embed-panel .agp-pool-list {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 6px;
       }
-      .agp-embed-panel .agp-pool-item input[type="checkbox"] {
-        appearance: auto !important;
-        -webkit-appearance: checkbox !important;
-        width: 15px !important;
-        height: 15px !important;
-        border-radius: 4px !important;
-        background: transparent !important;
-        accent-color: #7c3aed;
-      }
-      .agp-embed-panel .agp-pool-item input[type="checkbox"]::after {
-        display: none !important;
-        content: none !important;
-      }
-      .agp-embed-panel .agp-switch-row {
-        padding: 7px 10px;
-      }
-      .agp-embed-panel .agp-switch-row input[type="checkbox"] {
-        width: 38px;
-        height: 22px;
-      }
       .agp-embed-quickstrip {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        padding: 8px 10px 0;
+        padding: 10px 14px 6px;
       }
       @media (max-width: 600px) {
         .agp-embed-panel .agp-pool-list { grid-template-columns: 1fr; }
       }
 
-      /* 飘浮表情粒子层 */
+      /* 轻量视觉粒子层 */
       #agy-gemini-pet-particles {
         position: fixed;
         inset: 0;
@@ -1539,180 +1674,326 @@
         position: fixed;
         pointer-events: none;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         will-change: transform, opacity;
-        animation: agpParticleFly 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: agpParticleFly 0.88s cubic-bezier(0.2, 0, 0, 1) forwards;
       }
       @keyframes agpParticleFly {
-        0% { opacity: 1; transform: translate(0, 0) scale(0.72); }
-        100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -46px)) scale(1.22); }
+        0% { opacity: 1; transform: translate(0, 0) scale(0.76); }
+        100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -46px)) scale(1.16); }
       }
 
-      /* 全能互动、随机动作池与设置浮层菜单（z-index: 9940，侧向避让绝不盖住猫娘） */
+      /* Material Design 3 右键面板 */
       #agy-gemini-pet-menu {
         position: fixed;
-        width: 316px;
+        width: 344px;
         max-width: calc(100vw - 24px);
-        max-height: min(520px, calc(100vh - 28px));
+        max-height: min(560px, calc(100vh - 28px));
         display: none;
         flex-direction: column;
         border-radius: 16px;
-        background: rgba(252, 250, 247, 0.97);
-        color: #241d36;
-        border: 1px solid rgba(154, 122, 232, 0.34);
-        box-shadow: 0 18px 46px rgba(34, 20, 68, 0.22), 0 2px 8px rgba(34, 20, 68, 0.08);
-        backdrop-filter: blur(14px);
-        font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", system-ui, sans-serif;
-        font-size: 12px;
+        background: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.1);
+        font-family: "PingFang SC", "Segoe UI", system-ui, sans-serif;
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
         z-index: 9940;
         overflow: hidden;
       }
       #agy-gemini-pet-menu.open { display: flex; }
-      #agy-gemini-pet-menu.is-dark {
-        background: rgba(28, 24, 44, 0.97);
-        color: #f3eeff;
-        border-color: rgba(188, 162, 255, 0.36);
-        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.56);
-        color-scheme: dark;
-      }
       #agy-gemini-pet-menu * { box-sizing: border-box; }
+
       .agp-m-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 12px 8px;
-        border-bottom: 1px solid rgba(148, 118, 224, 0.16);
+        padding: 12px 14px 10px;
+        background: var(--md-sys-color-surface-container);
       }
       .agp-m-title {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-weight: 700;
-        font-size: 13px;
-      }
-      .agp-m-aff {
-        font-size: 11px;
         font-weight: 600;
-        color: #d9468f;
-        background: rgba(217, 70, 143, 0.12);
-        padding: 2px 7px;
-        border-radius: 999px;
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--md-sys-color-on-surface);
       }
       .agp-m-close {
         border: none;
         background: transparent;
-        color: inherit;
-        opacity: 0.65;
+        color: var(--md-sys-color-on-surface-variant);
         cursor: pointer;
-        font-size: 15px;
-        width: 24px;
-        height: 24px;
-        border-radius: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
       }
-      .agp-m-close:hover { opacity: 1; background: rgba(148, 118, 224, 0.14); }
+      .agp-m-close:hover {
+        color: var(--md-sys-color-on-surface);
+        background: color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent);
+      }
+      .agp-m-close:focus-visible,
+      .agp-m-tab:focus-visible,
+      .agp-tonal-btn:focus-visible,
+      .agp-chip:focus-visible,
+      .agp-seg-btn:focus-visible,
+      .agp-action-btn:focus-visible,
+      .agp-try-btn:focus-visible,
+      .agp-todo-input:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
+      /* MD3 Primary Tabs */
       .agp-m-tabs {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-        padding: 7px 10px;
-        border-bottom: 1px solid rgba(148, 118, 224, 0.14);
+        background: var(--md-sys-color-surface-container);
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        padding: 0 6px;
       }
       .agp-m-tab {
-        border: 1px solid transparent;
+        position: relative;
+        border: none;
         background: transparent;
-        color: inherit;
-        opacity: 0.72;
-        padding: 5px 4px;
-        border-radius: 9px;
-        font-size: 11.5px;
-        font-weight: 600;
+        color: var(--md-sys-color-on-surface-variant);
+        padding: 10px 6px;
+        font-size: 12.5px;
+        font-weight: 500;
         cursor: pointer;
-        transition: all 0.14s ease;
+        transition: color 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-m-tab:hover {
+        color: var(--md-sys-color-on-surface);
+        background: color-mix(in oklab, var(--md-sys-color-on-surface) 6%, transparent);
       }
       .agp-m-tab.active {
-        opacity: 1;
-        background: rgba(139, 92, 246, 0.16);
-        border-color: rgba(139, 92, 246, 0.42);
-        color: #6d28d9;
+        color: var(--md-sys-color-primary);
+        font-weight: 600;
       }
-      #agy-gemini-pet-menu.is-dark .agp-m-tab.active {
-        color: #e2d4ff;
-        background: rgba(167, 139, 250, 0.22);
+      .agp-m-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 16%;
+        right: 16%;
+        bottom: 0;
+        height: 2px;
+        border-radius: 2px 2px 0 0;
+        background: var(--md-sys-color-primary);
       }
+
       .agp-m-body {
-        padding: 10px 12px 12px;
+        padding: 12px 14px 14px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 10px;
       }
       .agp-m-section-label {
         font-size: 11px;
-        font-weight: 700;
-        opacity: 0.68;
-        letter-spacing: 0.02em;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant);
+        letter-spacing: 0.03em;
         margin-top: 2px;
+      }
+      .agp-m-divider {
+        height: 1px;
+        background: var(--md-sys-color-outline-variant);
+        margin: 4px 0;
       }
       .agp-m-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 10px;
+      }
+      .agp-m-value {
+        font-size: 12.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--md-sys-color-on-surface);
       }
       .agp-m-chip-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 5px;
+        gap: 6px;
       }
-      .agp-chip {
-        border: 1px solid rgba(148, 118, 224, 0.26);
-        background: rgba(148, 118, 224, 0.07);
-        color: inherit;
+
+      /* MD3 Filled Tonal Button */
+      .agp-tonal-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid transparent;
         border-radius: 999px;
-        padding: 4px 9px;
-        font-size: 11px;
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-size: 12.5px;
+        font-weight: 500;
         cursor: pointer;
-        transition: all 0.14s ease;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-tonal-btn:hover {
+        background: color-mix(in oklab, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-on-secondary-container) 12%);
+      }
+      .agp-tonal-btn.is-primary {
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+      }
+      .agp-tonal-btn.is-primary:hover {
+        background: color-mix(in oklab, var(--md-sys-color-primary) 90%, var(--md-sys-color-on-primary) 10%);
+      }
+
+      /* MD3 Filter Chip */
+      .agp-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
       }
       .agp-chip:hover {
-        background: rgba(148, 118, 224, 0.18);
-        border-color: rgba(148, 118, 224, 0.5);
+        background: color-mix(in oklab, var(--md-sys-color-on-surface) 7%, transparent);
+        color: var(--md-sys-color-on-surface);
       }
       .agp-chip.active {
-        background: linear-gradient(135deg, #7c3aed, #db2777);
+        background: var(--md-sys-color-secondary-container);
         border-color: transparent;
-        color: #fff;
+        color: var(--md-sys-color-on-secondary-container);
+      }
+
+      /* MD3 Segmented Button */
+      .agp-seg-group {
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--md-sys-color-outline);
+        border-radius: 999px;
+        overflow: hidden;
+        background: transparent;
+      }
+      .agp-seg-group.is-full {
+        display: grid;
+        width: 100%;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+      }
+      .agp-seg-btn {
+        border: none;
+        border-right: 1px solid var(--md-sys-color-outline);
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-seg-btn:last-child { border-right: none; }
+      .agp-seg-btn:hover {
+        background: color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent);
+      }
+      .agp-seg-btn.active {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
         font-weight: 600;
       }
+
+      /* MD3 Switch */
+      .agp-switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 32px;
+        padding: 3px 2px;
+      }
+      .agp-switch-label {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: var(--md-sys-color-on-surface);
+        line-height: 1.35;
+      }
+      .agp-md-switch {
+        position: relative;
+        appearance: none;
+        -webkit-appearance: none;
+        flex: none;
+        width: 40px;
+        height: 24px;
+        border-radius: 999px;
+        border: 2px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-highest);
+        cursor: pointer;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-md-switch::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        background: var(--md-sys-color-outline);
+        transform: translate(0, -50%);
+        transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms cubic-bezier(0.2, 0, 0, 1), width 180ms cubic-bezier(0.2, 0, 0, 1), height 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-md-switch:checked {
+        background: var(--md-sys-color-primary);
+        border-color: var(--md-sys-color-primary);
+      }
+      .agp-md-switch:checked::after {
+        width: 18px;
+        height: 18px;
+        background: var(--md-sys-color-on-primary);
+        transform: translate(14px, -50%);
+      }
+      .agp-md-switch:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+
       .agp-pool-list {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
       }
       .agp-pool-item {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         padding: 6px 8px;
         border-radius: 10px;
-        border: 1px solid rgba(148, 118, 224, 0.18);
-        background: rgba(148, 118, 224, 0.05);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container);
       }
       .agp-pool-item label {
         flex: 1;
         min-width: 0;
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         cursor: pointer;
       }
       .agp-pool-item input[type="checkbox"] {
-        accent-color: #7c3aed;
-        width: 14px;
-        height: 14px;
+        accent-color: var(--md-sys-color-primary);
+        width: 15px;
+        height: 15px;
         cursor: pointer;
         flex: none;
       }
@@ -1722,33 +2003,34 @@
         min-width: 0;
       }
       .agp-pool-name {
-        font-weight: 600;
-        font-size: 11.5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .agp-pool-desc {
-        font-size: 10px;
-        opacity: 0.68;
+        font-weight: 500;
+        font-size: 12.5px;
+        color: var(--md-sys-color-on-surface);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .agp-try-btn {
         flex: none;
-        border: 1px solid rgba(148, 118, 224, 0.34);
-        background: rgba(148, 118, 224, 0.12);
-        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
         border-radius: 8px;
-        padding: 3px 7px;
-        font-size: 10.5px;
+        height: 26px;
+        min-width: 28px;
+        padding: 0 8px;
+        font-size: 11px;
+        font-weight: 500;
         cursor: pointer;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
       }
       .agp-try-btn:hover {
-        background: #7c3aed;
-        border-color: #7c3aed;
-        color: #fff;
+        background: var(--md-sys-color-secondary-container);
+        border-color: transparent;
+        color: var(--md-sys-color-on-secondary-container);
       }
       .agp-btn-grid {
         display: grid;
@@ -1756,66 +2038,50 @@
         gap: 6px;
       }
       .agp-action-btn {
-        border: 1px solid rgba(148, 118, 224, 0.24);
-        background: rgba(148, 118, 224, 0.08);
-        color: inherit;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
         border-radius: 10px;
-        padding: 6px 8px;
-        font-size: 11.5px;
-        font-weight: 500;
+        padding: 7px 10px;
+        font-size: 12.5px;
+        font-weight: 400;
         text-align: left;
         cursor: pointer;
-        transition: all 0.14s ease;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
       }
       .agp-action-btn:hover {
-        background: rgba(139, 92, 246, 0.18);
-        border-color: rgba(139, 92, 246, 0.48);
-      }
-      .agp-switch-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 5px 8px;
-        border-radius: 10px;
-        background: rgba(148, 118, 224, 0.06);
-      }
-      .agp-switch-row input[type="checkbox"] {
-        accent-color: #7c3aed;
-        width: 15px;
-        height: 15px;
-        cursor: pointer;
+        background: var(--md-sys-color-surface-container-high);
+        border-color: var(--md-sys-color-outline);
       }
       .agp-range-box {
         display: flex;
         flex-direction: column;
-        gap: 5px;
-        padding: 7px 9px;
-        border-radius: 10px;
-        background: rgba(148, 118, 224, 0.06);
+        gap: 8px;
+        padding: 4px 2px;
       }
       .agp-range-box input[type="range"] {
         width: 100%;
-        accent-color: #7c3aed;
+        accent-color: var(--md-sys-color-primary);
         cursor: pointer;
       }
       .agp-todo-form {
         display: flex;
-        gap: 5px;
+        gap: 6px;
       }
       .agp-todo-input {
         flex: 1;
         min-width: 0;
-        padding: 5px 8px;
+        height: 32px;
+        padding: 0 10px;
         border-radius: 8px;
-        border: 1px solid rgba(148, 118, 224, 0.34);
-        background: rgba(255, 255, 255, 0.72);
-        color: inherit;
-        font-size: 11.5px;
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+        font-size: 12.5px;
         outline: none;
-      }
-      #agy-gemini-pet-menu.is-dark .agp-todo-input {
-        background: rgba(16, 12, 32, 0.65);
       }
       .agp-todo-list {
         display: flex;
@@ -1826,18 +2092,51 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
-        padding: 4px 8px;
+        gap: 8px;
+        padding: 6px 10px;
         border-radius: 8px;
-        background: rgba(148, 118, 224, 0.1);
-        font-size: 11px;
+        background: var(--md-sys-color-surface-container);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
         cursor: pointer;
+        transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
       }
-      .agp-todo-item:hover { text-decoration: line-through; opacity: 0.8; }
+      .agp-todo-item:hover { text-decoration: line-through; opacity: 0.72; }
 
       @media (prefers-reduced-motion: reduce) {
-        #agy-gemini-pet-root .agp-slot { transition: none; }
-        #agy-gemini-pet-root .agp-visual { animation: none !important; }
+        #agy-gemini-pet-root .agp-slot,
+        #agy-gemini-pet-root .agp-bubble,
+        #agy-gemini-pet-root .agp-status-pill,
+        .agp-m-tab,
+        .agp-tonal-btn,
+        .agp-chip,
+        .agp-seg-btn,
+        .agp-md-switch,
+        .agp-md-switch::after,
+        .agp-action-btn,
+        .agp-try-btn { transition: none !important; }
+        #agy-gemini-pet-root .agp-visual,
+        .agp-particle { animation: none !important; }
+      }
+
+      @media (forced-colors: active) {
+        #agy-gemini-pet-menu,
+        #agy-gemini-pet-root .agp-bubble,
+        #agy-gemini-pet-root .agp-status-pill,
+        .agp-embed-panel {
+          background: Canvas;
+          color: CanvasText;
+          border: 1px solid ButtonBorder;
+        }
+        .agp-chip.active,
+        .agp-seg-btn.active,
+        .agp-tonal-btn.is-primary,
+        .agp-md-switch:checked {
+          background: Highlight;
+          color: HighlightText;
+          border-color: Highlight;
+        }
       }
     `;
     document.head.appendChild(styleEl);
@@ -2068,7 +2367,7 @@
     rootEl?.classList.toggle('bubbles-off', !on);
     if (!on) {
       clearTimeout(bubbleTimer);
-      bubbleEl?.classList.remove('show');
+      bubbleEl?.classList.remove('show', 'force-show');
       statusPillEl?.classList.remove('show');
     }
   }
@@ -2086,7 +2385,7 @@
     return prefs.showBubbles;
   }
 
-  function spawnParticles(emojis = ['✦', '★', '♥'], count = 5) {
+  function spawnParticles(chars = ['+', '*', '·'], count = 5) {
     if (disposed || !particlesLayerEl || !rootEl) return;
     const rect = rootEl.getBoundingClientRect();
     const cx = rect.left + rect.width * 0.5;
@@ -2094,10 +2393,10 @@
     for (let i = 0; i < count; i++) {
       const p = document.createElement('span');
       p.className = 'agp-particle';
-      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.textContent = chars[Math.floor(Math.random() * chars.length)];
       p.style.left = `${(cx + (Math.random() * 44 - 22)).toFixed(1)}px`;
       p.style.top = `${(cy + (Math.random() * 20 - 10)).toFixed(1)}px`;
-      p.style.color = i % 2 === 0 ? '#f472b6' : '#fbbf24';
+      p.style.color = 'var(--md-sys-color-primary, #4c5d9e)';
       p.style.setProperty('--dx', `${((Math.random() - 0.5) * 76).toFixed(1)}px`);
       p.style.setProperty('--dy', `${(-34 - Math.random() * 42).toFixed(1)}px`);
       particlesLayerEl.appendChild(p);
@@ -2540,7 +2839,7 @@
       squashX = 1.15;
       squashY = 0.86;
       ensureLoop();
-      showBubble(t('咻~ 稳稳停回输入框右上角啦 ✦', 'Snapped neatly back above the composer ✦'), 2600);
+      showBubble(t('已回到输入框右上角', 'Docked above the composer'), 2600);
     }
   }
 
@@ -2885,7 +3184,7 @@
     if (announce) {
       const f = FESTIVALS[fid] || FESTIVALS.none;
       showBubble(isZh() ? f.greetingZh : f.greetingEn, 4200);
-      spawnParticles([f.icon || '✦', '✨', '★'], 6);
+      spawnParticles(['+', '·', '*'], 5);
     }
   }
 
@@ -3297,8 +3596,9 @@
         item.notified = true;
         dirty = true;
         playAction('wait', {
-          bubbleText: t(`⏰ 待办到期啦：${item.text}！`, `⏰ Todo due: ${item.text}!`),
+          bubbleText: t(`待办到期 · ${item.text}`, `Todo due · ${item.text}`),
           durationMs: 6000,
+          forceBubble: true,
         });
       }
     }
@@ -3312,9 +3612,8 @@
   function positionMenu() {
     if (!menuEl || !rootEl) return;
     const r = rootEl.getBoundingClientRect();
-    const mw = 316;
-    const mh = Math.min(500, window.innerHeight - 28);
-    // 优先放在宠物左侧，避免盖住右侧边缘或猫娘本体
+    const mw = 344;
+    const mh = Math.min(560, window.innerHeight - 28);
     let left = r.left - mw - 12;
     if (left < 10) left = r.right + 12;
     if (left + mw > window.innerWidth - 10) left = Math.max(10, window.innerWidth - mw - 10);
@@ -3333,6 +3632,14 @@
       .replace(/"/g, '&quot;');
   }
 
+  function buildMdSwitchRow(optKey, labelText, checked) {
+    return `
+      <label class="agp-switch-row">
+        <span class="agp-switch-label">${escHtml(labelText)}</span>
+        <input type="checkbox" role="switch" class="agp-md-switch" data-agp-opt="${escHtml(optKey)}" ${checked ? 'checked' : ''} />
+      </label>`;
+  }
+
   function renderStudioTabInto(body, tabName, rerender) {
     if (!body) return;
     const totalReady = getAvailableActionIds('all', false).length;
@@ -3341,7 +3648,7 @@
       return ACTION_CATEGORIES.map((cat) => {
         const cnt = getAvailableActionIds(cat.id, false).length;
         if (cat.id !== 'all' && cnt === 0) return '';
-        return `<button type="button" class="agp-chip ${activeCatFilter === cat.id ? 'active' : ''}" data-cat-filter="${cat.id}">${cat.icon} ${escHtml(isZh() ? cat.zh : cat.en)} (${cnt})</button>`;
+        return `<button type="button" class="agp-chip ${activeCatFilter === cat.id ? 'active' : ''}" data-cat-filter="${cat.id}">${escHtml(isZh() ? cat.zh : cat.en)} ${cnt}</button>`;
       }).join('');
     };
 
@@ -3357,42 +3664,35 @@
             <label>
               <input type="checkbox" data-pool-id="${id}" ${checked ? 'checked' : ''} ${isAllMode ? 'disabled' : ''} />
               <span class="agp-pool-text">
-                <span class="agp-pool-name">${a.icon} ${escHtml(isZh() ? a.zh : a.en)}</span>
+                <span class="agp-pool-name">${escHtml(isZh() ? a.zh : a.en)}</span>
               </span>
             </label>
-            <button type="button" class="agp-try-btn" data-try-action="${id}" title="${escHtml(t('立即播放此动画', 'Play animation'))}">▶</button>
+            <button type="button" class="agp-try-btn" data-try-action="${id}" aria-label="${escHtml(t('播放', 'Play'))}">${UI_ICONS.play}</button>
           </div>`;
       }).join('');
 
       body.innerHTML = `
-        <div class="agp-switch-row">
-          <span>🎲 ${escHtml(t(`启用随机自主动作（当前随机池 ${enabledCount} 个）`, `Random idle actions (${enabledCount} in pool)`))}</span>
-          <input type="checkbox" data-agp-opt="random" ${prefs.randomEnabled ? 'checked' : ''} />
-        </div>
-        <div class="agp-switch-row">
-          <span>✨ ${escHtml(t(`随机播放全部已有动作（共 ${totalReady} 个真 720p 动画，新增自动纳入）`, `Randomly play ALL available (${totalReady} HD clips)`))}</span>
-          <input type="checkbox" data-agp-opt="randomAll" ${isAllMode ? 'checked' : ''} />
-        </div>
-        <div class="agp-switch-row">
-          <span>🏃 ${escHtml(t('允许移动与巡游类动作', 'Allow roam & move animations'))}</span>
-          <input type="checkbox" data-agp-opt="roam" ${prefs.roamEnabled && !prefs.fixedMode ? 'checked' : ''} />
-        </div>
+        ${buildMdSwitchRow('random', t(`启用随机动作 · 池内 ${enabledCount} 项`, `Random idle actions · ${enabledCount}`), prefs.randomEnabled)}
+        ${buildMdSwitchRow('randomAll', t(`全量已有动画自动纳入 · ${totalReady} 项`, `Include all available clips · ${totalReady}`), isAllMode)}
+        ${buildMdSwitchRow('roam', t('允许移动与巡游动作', 'Allow roam animations'), prefs.roamEnabled && !prefs.fixedMode)}
+
         <div class="agp-m-row">
-          <span class="agp-m-section-label">${escHtml(t('随机触发频率', 'Interval'))}</span>
-          <div class="agp-m-chip-bar">
+          <span class="agp-m-section-label">${escHtml(t('随机触发间隔', 'Trigger Interval'))}</span>
+          <div class="agp-seg-group" role="group">
             ${[
-              [25, t('活跃 25s', '25s')],
-              [48, t('舒适 48s', '48s')],
-              [105, t('佛系 105s', '105s')],
-            ].map(([sec, label]) => `<button type="button" class="agp-chip ${prefs.randomIntervalSec === sec ? 'active' : ''}" data-interval="${sec}">${label}</button>`).join('')}
+              [25, '25s'],
+              [48, '48s'],
+              [105, '105s'],
+            ].map(([sec, label]) => `<button type="button" class="agp-seg-btn ${prefs.randomIntervalSec === sec ? 'active' : ''}" data-interval="${sec}">${label}</button>`).join('')}
           </div>
         </div>
+
         <div class="agp-m-chip-bar">
-          <button type="button" class="agp-chip active" data-pool-preset="roll">✨ ${escHtml(t('立刻随机播放一个', 'Roll Random Now'))}</button>
-          ${!isAllMode ? `<button type="button" class="agp-chip" data-pool-preset="all">${escHtml(t('全选当前分类', 'Check Shown'))}</button><button type="button" class="agp-chip" data-pool-preset="none">${escHtml(t('取消当前分类', 'Uncheck Shown'))}</button>` : ''}
+          <button type="button" class="agp-tonal-btn is-primary" data-pool-preset="roll">${UI_ICONS.shuffle}<span>${escHtml(t('随机播放', 'Roll Now'))}</span></button>
+          ${!isAllMode ? `<button type="button" class="agp-chip" data-pool-preset="all">${escHtml(t('全选当前分类', 'Select Shown'))}</button><button type="button" class="agp-chip" data-pool-preset="none">${escHtml(t('取消当前分类', 'Clear Shown'))}</button>` : ''}
         </div>
         <div class="agp-m-chip-bar">${buildCatChips()}</div>
-        <div class="agp-pool-list" style="max-height:220px;overflow:auto;">${rows || `<div style="opacity:.6;font-size:11px;padding:6px;">${escHtml(t('正在扫描已有 720p 动画素材…', 'Scanning 720p animations…'))}</div>`}</div>
+        <div class="agp-pool-list" style="max-height:220px;overflow:auto;">${rows || `<div class="agp-m-section-label">${escHtml(t('正在扫描本地 720p 动画素材…', 'Scanning 720p clips…'))}</div>`}</div>
       `;
 
       body.querySelector('[data-agp-opt="random"]')?.addEventListener('change', (e) => {
@@ -3454,32 +3754,34 @@
       const shownIds = getAvailableActionIds(activeCatFilter, false);
       const gridBtns = shownIds.map((id) => {
         const a = ACTIONS[id];
-        return `<button type="button" class="agp-action-btn" data-play-id="${id}" title="${escHtml(isZh() ? a.zh : a.en)}">${a.icon} ${escHtml(isZh() ? a.zh : a.en)}</button>`;
+        return `<button type="button" class="agp-action-btn" data-play-id="${id}">${escHtml(isZh() ? a.zh : a.en)}</button>`;
       }).join('');
 
       const todoRows = (prefs.todos || []).map((item) => `
-        <div class="agp-todo-item" data-todo-del="${escHtml(item.id)}" title="${escHtml(t('点击完成并移除', 'Click to complete'))}">
-          <span>📌 ${escHtml(item.text)}</span>
+        <div class="agp-todo-item" data-todo-del="${escHtml(item.id)}">
+          <span>${escHtml(item.text)}</span>
           <span>${escHtml(formatTodoRemaining(item.dueAt))}</span>
         </div>`).join('');
 
       body.innerHTML = `
-        <div class="agp-m-section-label">${escHtml(t(`🎬 全量新拍 720p 真动画点播（已就绪 ${totalReady} / 104 个）`, `🎬 Live 720p Animations (${totalReady} ready)`))}</div>
-        <div class="agp-m-chip-bar">${buildCatChips()}</div>
-        <div class="agp-btn-grid" style="max-height:220px;overflow:auto;">${gridBtns}</div>
-
-        <div class="agp-m-section-label">${escHtml(t('快捷功能', 'Quick Tools'))}</div>
+        <div class="agp-m-section-label">${escHtml(t('快捷操作', 'Quick Actions'))}</div>
         <div class="agp-m-chip-bar">
-          <button type="button" class="agp-chip" data-util="quota">${escHtml(t('查 Usage 状态', 'Usage Status'))}</button>
-          <button type="button" class="agp-chip" data-util="report">${escHtml(t('今日战报', 'Today Report'))}</button>
-          <button type="button" class="agp-chip" data-util="roll">${escHtml(t('随机动作', 'Roll'))}</button>
-          <button type="button" class="agp-chip" data-util="dock">${escHtml(t('贴回输入框', 'Dock'))}</button>
-          <button type="button" class="agp-chip" data-util="rescan">${escHtml(t('刷新素材', 'Rescan'))}</button>
+          <button type="button" class="agp-tonal-btn is-primary" data-util="quota">${UI_ICONS.pulse}<span>${escHtml(t('查 Usage 状态', 'Usage Status'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-util="report">${UI_ICONS.chart}<span>${escHtml(t('今日战报', 'Today Report'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-util="roll">${UI_ICONS.shuffle}<span>${escHtml(t('随机动作', 'Roll'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-util="dock">${UI_ICONS.dock}<span>${escHtml(t('贴回输入框', 'Dock'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-util="rescan">${UI_ICONS.refresh}<span>${escHtml(t('刷新素材', 'Rescan'))}</span></button>
         </div>
 
-        <div class="agp-m-section-label">${escHtml(t('轻量倒计时待办（如：25m 喝水）', 'Quick Reminder Todo'))}</div>
+        <div class="agp-m-divider"></div>
+        <div class="agp-m-section-label">${escHtml(t(`动画点播 · ${totalReady} 项可用`, `Animations · ${totalReady} Ready`))}</div>
+        <div class="agp-m-chip-bar">${buildCatChips()}</div>
+        <div class="agp-btn-grid" style="max-height:210px;overflow:auto;">${gridBtns}</div>
+
+        <div class="agp-m-divider"></div>
+        <div class="agp-m-section-label">${escHtml(t('倒计时待办', 'Countdown Todos'))}</div>
         <form class="agp-todo-form" data-agp-form="todo">
-          <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('输入 25m 喝水 或 直接记待办…', 'e.g. 25m Stretch or task…'))}" />
+          <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('25m 喝水 或 直接输入待办', '25m Stretch or task'))}" />
           <button type="submit" class="agp-try-btn">${escHtml(t('添加', 'Add'))}</button>
         </form>
         ${todoRows ? `<div class="agp-todo-list">${todoRows}</div>` : ''}
@@ -3511,7 +3813,7 @@
         if (!parsed) return;
         prefs.todos = [parsed, ...(prefs.todos || [])].slice(0, 10);
         savePrefs();
-        showBubble(t(`📌 已记下待办：${parsed.text}`, `📌 Saved reminder: ${parsed.text}`), 3400);
+        showBubble(t(`已添加待办 · ${parsed.text}`, `Saved todo · ${parsed.text}`), 3400);
         playSound('nya');
         rerender();
       });
@@ -3520,66 +3822,133 @@
           const id = el.dataset.todoDel;
           prefs.todos = (prefs.todos || []).filter((item) => item.id !== id);
           savePrefs();
-          playAction('work_success', { bubbleText: t('✅ 完成一项待办！主人真棒喵~', '✅ Todo completed! Great job~'), durationMs: 4200 });
+          playAction('work_success', { bubbleText: t('已完成待办', 'Todo completed'), durationMs: 3600 });
           rerender();
         });
       });
       return;
     }
 
-    // Tab 3: 尺寸、文字气泡、动画与声音质感设置
+    // Tab 3: 联动与外观
+    const restVal = Number(prefs.restIntervalMin) || 45;
+    const reportHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Number(prefs.dailyReportHour) : 21;
+    const festChips = [
+      { id: 'auto', label: t('自动', 'Auto') },
+      ...Object.values(FESTIVALS).map((f) => ({ id: f.id, label: isZh() ? f.zh : f.en })),
+    ].map((f) => `<button type="button" class="agp-chip ${prefs.festivalMode === f.id ? 'active' : ''}" data-festival="${f.id}">${escHtml(f.label)}</button>`).join('');
+
     body.innerHTML = `
+      <div class="agp-m-section-label">${escHtml(t('Usage 联动', 'Usage Monitor Sync'))}</div>
+      ${buildMdSwitchRow('usageSync', t('后台同步与主动提醒', 'Background sync & alerts'), prefs.usageSyncEnabled !== false)}
+      ${buildMdSwitchRow('ctxAlert', t('上下文快满提醒', 'Context window alerts'), prefs.contextAlertEnabled !== false)}
+      ${buildMdSwitchRow('quotaAlert', t('额度偏低提醒', 'Quota low alerts'), prefs.quotaAlertEnabled !== false)}
+      ${buildMdSwitchRow('cacheAlert', t('Prompt Cache 临期提醒', 'Prompt Cache expiry alerts'), prefs.cacheAlertEnabled !== false)}
+      ${buildMdSwitchRow('restAlert', t('连续工作休息提醒', 'Continuous work break reminder'), prefs.restReminderEnabled !== false)}
+      <div class="agp-m-row">
+        <span class="agp-m-section-label">${escHtml(t('休息提醒间隔', 'Rest Interval'))}</span>
+        <div class="agp-seg-group" role="group">
+          ${[30, 45, 60, 90].map((m) => `<button type="button" class="agp-seg-btn ${restVal === m ? 'active' : ''}" data-rest-min="${m}">${m}m</button>`).join('')}
+        </div>
+      </div>
+      ${buildMdSwitchRow('dailyReport', t('每日晚间战报', 'Evening daily report'), prefs.dailyReportEnabled !== false)}
+      <div class="agp-m-row">
+        <span class="agp-m-section-label">${escHtml(t('战报播报时间', 'Report Hour'))}</span>
+        <div class="agp-seg-group" role="group">
+          ${[20, 21, 22].map((h) => `<button type="button" class="agp-seg-btn ${reportHour === h ? 'active' : ''}" data-report-hour="${h}">${h}:00</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="agp-m-divider"></div>
+      <div class="agp-m-section-label">${escHtml(t('外观与交互', 'Appearance & Behavior'))}</div>
+      ${buildMdSwitchRow('themeSync', t('同步宿主皮肤配色', 'Sync host theme colors'), prefs.themeSyncEnabled !== false)}
+      ${buildMdSwitchRow('webm', t('24fps 透明 WebM 动画', '24fps transparent WebM'), prefs.useWebm)}
+      ${buildMdSwitchRow('bubbles', t('日常文字气泡', 'Idle text bubbles'), prefs.showBubbles !== false)}
+      ${buildMdSwitchRow('sound', t('互动音效', 'Sound effects'), prefs.soundEnabled)}
+      ${buildMdSwitchRow('react', t('工作态自动响应', 'Auto-react to work state'), prefs.autoReact)}
+      ${buildMdSwitchRow('dnd', t('专注免打扰', 'Do not disturb'), prefs.dndMode)}
+
       <div class="agp-range-box">
         <div class="agp-m-row">
-          <span>📏 ${escHtml(t('人物大小', 'Pet Size'))}</span>
-          <strong data-agp-val="size">${prefs.sizePx} px</strong>
+          <span class="agp-switch-label">${escHtml(t('人物尺寸', 'Pet Size'))}</span>
+          <span class="agp-m-value" data-agp-val="size">${prefs.sizePx} px</span>
         </div>
         <input type="range" data-agp-opt="size" min="${MIN_SIZE_PX}" max="${MAX_SIZE_PX}" step="2" value="${prefs.sizePx}" />
-        <div class="agp-m-chip-bar">
+        <div class="agp-seg-group is-full" role="group">
           ${[
-            ['mini', t('迷你 72', 'Mini 72')],
-            ['compact', t('精致 96', 'Compact 96')],
-            ['standard', t('标准 122', 'Std 122')],
-            ['large', t('大图 152', 'Large 152')],
-          ].map(([key, label]) => `<button type="button" class="agp-chip ${prefs.sizePx === SIZE_PRESETS[key] ? 'active' : ''}" data-size-preset="${key}">${label}</button>`).join('')}
+            ['mini', '72'],
+            ['compact', '96'],
+            ['standard', '122'],
+            ['large', '152'],
+          ].map(([key, label]) => `<button type="button" class="agp-seg-btn ${prefs.sizePx === SIZE_PRESETS[key] ? 'active' : ''}" data-size-preset="${key}">${label}px</button>`).join('')}
         </div>
-      </div>
-
-      <div class="agp-switch-row">
-        <span>💬 ${escHtml(t('显示文字气泡框（关闭后自动贴右、动作照做不挡内容）', 'Show text bubbles (off = hug right, animations only)'))}</span>
-        <input type="checkbox" data-agp-opt="bubbles" ${prefs.showBubbles !== false ? 'checked' : ''} />
-      </div>
-
-      <div class="agp-switch-row">
-        <span>🎬 ${escHtml(t('24fps 透明 WebM 流畅动画', '24fps Transparent WebM'))}</span>
-        <input type="checkbox" data-agp-opt="webm" ${prefs.useWebm ? 'checked' : ''} />
-      </div>
-
-      <div class="agp-switch-row">
-        <span>🔊 ${escHtml(t('定制萌音 WAV 音效', 'Custom WAV Sound FX'))}</span>
-        <input type="checkbox" data-agp-opt="sound" ${prefs.soundEnabled ? 'checked' : ''} />
       </div>
 
       <div class="agp-range-box">
         <div class="agp-m-row">
-          <span>🔉 ${escHtml(t('音效音量', 'Sound Volume'))}</span>
-          <strong data-agp-val="vol">${Math.round((prefs.soundVolume ?? 0.32) * 100)}%</strong>
+          <span class="agp-switch-label">${escHtml(t('气泡透明度', 'Bubble Opacity'))}</span>
+          <span class="agp-m-value" data-agp-val="bop">${Math.round((prefs.bubbleOpacity ?? 0.86) * 100)}%</span>
+        </div>
+        <input type="range" data-agp-opt="bop" min="35" max="100" step="5" value="${Math.round((prefs.bubbleOpacity ?? 0.86) * 100)}" />
+      </div>
+
+      <div class="agp-range-box">
+        <div class="agp-m-row">
+          <span class="agp-switch-label">${escHtml(t('音效音量', 'Sound Volume'))}</span>
+          <span class="agp-m-value" data-agp-val="vol">${Math.round((prefs.soundVolume ?? 0.32) * 100)}%</span>
         </div>
         <input type="range" data-agp-opt="vol" min="5" max="100" step="5" value="${Math.round((prefs.soundVolume ?? 0.32) * 100)}" />
       </div>
 
-      <div class="agp-switch-row">
-        <span>⚡ ${escHtml(t('思考 / 工具 / 审批 / 额度实时联动', 'Live Agent & Quota Sync'))}</span>
-        <input type="checkbox" data-agp-opt="react" ${prefs.autoReact ? 'checked' : ''} />
-      </div>
-
-      <div class="agp-switch-row">
-        <span>🌙 ${escHtml(t('专注免打扰（半透明静音）', 'Focus DND (Dim & Mute)'))}</span>
-        <input type="checkbox" data-agp-opt="dnd" ${prefs.dndMode ? 'checked' : ''} />
-      </div>
-
-      <button type="button" class="agp-action-btn" data-agp-opt="rescan" style="text-align:center">🔄 ${escHtml(t('重新扫描立绘与自定义 .webm 素材', 'Rescan Sprites & Custom .webm'))}</button>
+      <div class="agp-m-section-label">${escHtml(t('节日装扮', 'Seasonal Style'))}</div>
+      <div class="agp-m-chip-bar">${festChips}</div>
     `;
+
+    body.querySelector('[data-agp-opt="usageSync"]')?.addEventListener('change', (e) => {
+      prefs.usageSyncEnabled = !!e.target.checked;
+      savePrefs();
+      if (!prefs.usageSyncEnabled) clearPromptCacheAlarm();
+      else runUsageBackgroundSync({ reason: 'toggle' });
+    });
+    body.querySelector('[data-agp-opt="ctxAlert"]')?.addEventListener('change', (e) => {
+      prefs.contextAlertEnabled = !!e.target.checked;
+      savePrefs();
+    });
+    body.querySelector('[data-agp-opt="quotaAlert"]')?.addEventListener('change', (e) => {
+      prefs.quotaAlertEnabled = !!e.target.checked;
+      savePrefs();
+    });
+    body.querySelector('[data-agp-opt="cacheAlert"]')?.addEventListener('change', (e) => {
+      prefs.cacheAlertEnabled = !!e.target.checked;
+      savePrefs();
+      if (!prefs.cacheAlertEnabled) clearPromptCacheAlarm();
+    });
+    body.querySelector('[data-agp-opt="restAlert"]')?.addEventListener('change', (e) => {
+      prefs.restReminderEnabled = !!e.target.checked;
+      savePrefs();
+    });
+    body.querySelectorAll('[data-rest-min]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        prefs.restIntervalMin = Number(btn.dataset.restMin) || 45;
+        savePrefs();
+        rerender();
+      });
+    });
+    body.querySelector('[data-agp-opt="dailyReport"]')?.addEventListener('change', (e) => {
+      prefs.dailyReportEnabled = !!e.target.checked;
+      savePrefs();
+    });
+    body.querySelectorAll('[data-report-hour]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        prefs.dailyReportHour = Number(btn.dataset.reportHour);
+        savePrefs();
+        rerender();
+      });
+    });
+    body.querySelector('[data-agp-opt="themeSync"]')?.addEventListener('change', (e) => {
+      prefs.themeSyncEnabled = !!e.target.checked;
+      savePrefs();
+      syncHostThemeTokens();
+    });
 
     const sizeInput = body.querySelector('[data-agp-opt="size"]');
     const sizeVal = body.querySelector('[data-agp-val="size"]');
@@ -3611,6 +3980,14 @@
       savePrefs();
       if (prefs.soundEnabled) playSound('nya');
     });
+    const bopInput = body.querySelector('[data-agp-opt="bop"]');
+    const bopVal = body.querySelector('[data-agp-val="bop"]');
+    bopInput?.addEventListener('input', () => {
+      prefs.bubbleOpacity = Math.max(0.35, Math.min(1, Number(bopInput.value) / 100));
+      if (bopVal) bopVal.textContent = `${Math.round(prefs.bubbleOpacity * 100)}%`;
+      syncHostThemeTokens();
+      savePrefs();
+    });
     const volInput = body.querySelector('[data-agp-opt="vol"]');
     const volVal = body.querySelector('[data-agp-val="vol"]');
     volInput?.addEventListener('input', () => {
@@ -3625,10 +4002,17 @@
     body.querySelector('[data-agp-opt="dnd"]')?.addEventListener('change', (e) => {
       prefs.dndMode = !!e.target.checked;
       rootEl?.classList.toggle('dnd-mode', prefs.dndMode);
-      if (prefs.dndMode && bubbleEl) bubbleEl.classList.remove('show');
+      if (prefs.dndMode) {
+        clearPromptCacheAlarm();
+        if (bubbleEl) bubbleEl.classList.remove('show', 'force-show');
+      }
       savePrefs();
     });
-    body.querySelector('[data-agp-opt="rescan"]')?.addEventListener('click', () => scanAssets(true));
+    body.querySelectorAll('[data-festival]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setFestival(btn.dataset.festival || 'auto', true);
+      });
+    });
   }
 
   function renderEmbeddedPanel() {
@@ -3636,16 +4020,15 @@
     embeddedHostEl.innerHTML = `
       <div class="agp-embed-panel ${isDarkTheme() ? 'is-dark' : ''}">
         <div class="agp-embed-quickstrip">
-          <button type="button" class="agp-chip" data-eq="pat">♥ ${escHtml(t('随机互动', 'Interact'))}</button>
-          <button type="button" class="agp-chip" data-eq="feed">⭐ ${escHtml(t('吃 Token', 'Tokens'))}</button>
-          <button type="button" class="agp-chip" data-eq="roll">🎲 ${escHtml(t('随机全库', 'Roll All'))}</button>
-          <button type="button" class="agp-chip" data-eq="fireworks">🎆 ${escHtml(t('放烟花', 'Fireworks'))}</button>
-          <button type="button" class="agp-chip" data-eq="dock">📌 ${escHtml(t('贴回输入框', 'Dock'))}</button>
+          <button type="button" class="agp-tonal-btn is-primary" data-eq="quota">${UI_ICONS.pulse}<span>${escHtml(t('查 Usage 状态', 'Usage Status'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-eq="report">${UI_ICONS.chart}<span>${escHtml(t('今日战报', 'Today Report'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-eq="roll">${UI_ICONS.shuffle}<span>${escHtml(t('随机动作', 'Roll'))}</span></button>
+          <button type="button" class="agp-tonal-btn" data-eq="dock">${UI_ICONS.dock}<span>${escHtml(t('贴回输入框', 'Dock'))}</span></button>
         </div>
         <div class="agp-m-tabs">
-          <button type="button" class="agp-m-tab ${embeddedTab === 'settings' ? 'active' : ''}" data-etab="settings">📏 ${escHtml(t('尺寸与气泡', 'Size & Bubbles'))}</button>
-          <button type="button" class="agp-m-tab ${embeddedTab === 'random' ? 'active' : ''}" data-etab="random">🎲 ${escHtml(t('随机动作池', 'Random Pool'))}</button>
-          <button type="button" class="agp-m-tab ${embeddedTab === 'actions' ? 'active' : ''}" data-etab="actions">🎬 ${escHtml(t('动作点播', 'Actions'))}</button>
+          <button type="button" class="agp-m-tab ${embeddedTab === 'actions' ? 'active' : ''}" data-etab="actions">${escHtml(t('动作与查询', 'Actions'))}</button>
+          <button type="button" class="agp-m-tab ${embeddedTab === 'random' ? 'active' : ''}" data-etab="random">${escHtml(t('随机动作池', 'Random Pool'))}</button>
+          <button type="button" class="agp-m-tab ${embeddedTab === 'settings' ? 'active' : ''}" data-etab="settings">${escHtml(t('联动与外观', 'Sync & Look'))}</button>
         </div>
         <div class="agp-m-body"></div>
       </div>
@@ -3653,10 +4036,9 @@
     embeddedHostEl.querySelectorAll('[data-eq]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const cmd = btn.dataset.eq;
-        if (cmd === 'pat') handlePoke();
-        else if (cmd === 'feed') playAction('feed');
+        if (cmd === 'quota') queryUsageStatus();
+        else if (cmd === 'report') queryDailyReport();
         else if (cmd === 'roll') triggerRandomAction(true);
-        else if (cmd === 'fireworks') playAction('fireworks');
         else if (cmd === 'dock') dockToComposer(true);
       });
     });
@@ -3666,6 +4048,7 @@
         renderEmbeddedPanel();
       });
     });
+    syncHostThemeTokens();
     renderStudioTabInto(embeddedHostEl.querySelector('.agp-m-body'), embeddedTab, refreshAllControlPanels);
   }
 
@@ -3684,9 +4067,7 @@
 
   function renderMenuBody() {
     if (menuEl) {
-      menuEl.classList.toggle('is-dark', isDarkTheme());
-      const affEl = menuEl.querySelector('.agp-m-aff');
-      if (affEl) affEl.textContent = `♥ ${prefs.affinity || 0}`;
+      syncHostThemeTokens();
       menuEl.querySelectorAll('.agp-m-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeMenuTab);
       });
@@ -3945,7 +4326,7 @@
         setStatusPill('', false);
         playAction('happy', { durationMs: 3200 });
       } else if (type === 'quota_recovered') {
-        playAction('eat_token', { bubbleText: t('✨ 配额恢复充足啦！继续开干喵~', '✨ Quota recovered! Ready to roll~'), durationMs: 4200 });
+        playAction('eat_token', { bubbleText: t('配额已恢复充足', 'Quota recovered'), durationMs: 4200, forceBubble: true });
       }
     };
     window.addEventListener('agy-notifier-event', onNotifierEvent);
@@ -3953,13 +4334,33 @@
 
     const onSettingsSync = () => {
       if (disposed) return;
-      rootEl?.classList.toggle('is-dark', isDarkTheme());
+      syncHostThemeTokens();
       refreshAllControlPanels();
     };
     window.addEventListener('agy-suite-settings-updated', onSettingsSync);
     cleanups.push(() => window.removeEventListener('agy-suite-settings-updated', onSettingsSync));
 
-    // 轻量节流 DOM 监听（感知浅/深主题切换、输入框位置变化与实时思考/工具/输出/审批阶段）
+    let themeTimer = null;
+    const scheduleThemeSync = () => {
+      if (themeTimer || disposed) return;
+      themeTimer = setTimeout(() => {
+        themeTimer = null;
+        if (!disposed) syncHostThemeTokens();
+      }, 120);
+    };
+    const themeObserver = new MutationObserver(scheduleThemeSync);
+    if (document.documentElement) {
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-claude-theme'] });
+    }
+    if (document.body) {
+      themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-claude-theme'] });
+    }
+    cleanups.push(() => {
+      if (themeTimer) clearTimeout(themeTimer);
+      themeObserver.disconnect();
+    });
+
+    // 轻量节流 DOM 监听
     let mutTimer = null;
     observer = new MutationObserver((mutations) => {
       if (disposed) return;
@@ -3972,7 +4373,6 @@
         );
       });
       if (onlySelf) return;
-      // 聊天输入框内部变化（如粘贴/删除图片、附件展开）立即微任务对齐，零延迟跟随顶沿
       if (prefs.positionMode === 'composer' && !isDragging && !isFalling && observedComposerEls.length) {
         const composerRoot = observedComposerEls[0];
         if (composerRoot && mutations.some((m) => composerRoot === m.target || composerRoot.contains(m.target))) {
@@ -3983,7 +4383,7 @@
       mutTimer = setTimeout(() => {
         mutTimer = null;
         if (disposed) return;
-        rootEl?.classList.toggle('is-dark', isDarkTheme());
+        syncHostThemeTokens();
         if (prefs.positionMode === 'composer' && !isDragging && !isFalling && roamMode !== 'walk') {
           syncPositionForResize();
         }
@@ -4083,22 +4483,23 @@
     menuEl.setAttribute(SKIP_I18N_ATTR, 'true');
     menuEl.innerHTML = `
       <div class="agp-m-head">
-        <span class="agp-m-title">✦ ${escHtml(t('Gemini 娘伴生控制', 'Gemini-chan Studio'))} <span class="agp-m-aff">♥ 0</span></span>
-        <button type="button" class="agp-m-close" aria-label="Close">✕</button>
+        <span class="agp-m-title">${escHtml(t('Gemini 伴生控制', 'Gemini Companion'))}</span>
+        <button type="button" class="agp-m-close" aria-label="Close">${UI_ICONS.close}</button>
       </div>
-      <div class="agp-m-tabs">
-        <button type="button" class="agp-m-tab active" data-tab="random">🎲 ${escHtml(t('随机动作池', 'Random Pool'))}</button>
-        <button type="button" class="agp-m-tab" data-tab="actions">🏮 ${escHtml(t('互动与节日', 'Festivals'))}</button>
-        <button type="button" class="agp-m-tab" data-tab="settings">📏 ${escHtml(t('尺寸与质感', 'Size & FX'))}</button>
+      <div class="agp-m-tabs" role="tablist">
+        <button type="button" class="agp-m-tab active" data-tab="actions" role="tab">${escHtml(t('动作与查询', 'Actions'))}</button>
+        <button type="button" class="agp-m-tab" data-tab="random" role="tab">${escHtml(t('随机动作池', 'Random Pool'))}</button>
+        <button type="button" class="agp-m-tab" data-tab="settings" role="tab">${escHtml(t('联动与外观', 'Sync & Look'))}</button>
       </div>
       <div class="agp-m-body"></div>
     `;
     document.body.appendChild(menuEl);
+    syncHostThemeTokens();
 
     menuEl.querySelector('.agp-m-close')?.addEventListener('click', closeMenu);
     menuEl.querySelectorAll('.agp-m-tab').forEach((tabBtn) => {
       tabBtn.addEventListener('click', () => {
-        activeMenuTab = tabBtn.dataset.tab || 'random';
+        activeMenuTab = tabBtn.dataset.tab || 'actions';
         renderMenuBody();
       });
     });

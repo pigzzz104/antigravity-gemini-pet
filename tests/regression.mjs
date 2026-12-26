@@ -730,6 +730,34 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(!widgetSrc.includes('开启多账号模块后可实时洞察'), '应移除旧多账号模块提示文案');
   });
 
+  await test('pet-widget.js Material Design 3 令牌、无 Emoji 净化与宿主主题同步契约', () => {
+    const widgetSrc = fs.readFileSync(path.join(ROOT, 'core', 'pet-widget.js'), 'utf8');
+    // MD3 核心 CSS 令牌与规范约束
+    assert.ok(widgetSrc.includes('--md-sys-color-surface'), '应定义 --md-sys-color-surface');
+    assert.ok(widgetSrc.includes('--md-sys-color-primary'), '应定义 --md-sys-color-primary');
+    assert.ok(widgetSrc.includes('--md-sys-color-secondary-container'), '应定义 --md-sys-color-secondary-container');
+    assert.ok(widgetSrc.includes('color-mix(in oklab'), '应使用 color-mix(in oklab, ...) 派生阶梯色');
+    assert.ok(widgetSrc.includes('prefers-reduced-motion'), '应支持 prefers-reduced-motion');
+    assert.ok(widgetSrc.includes('forced-colors: active'), '应支持 forced-colors: active');
+    assert.ok(widgetSrc.includes('tabular-nums'), '数字排版应启用 tabular-nums');
+    assert.ok(widgetSrc.includes('.agp-bubble.force-show'), '应定义 .agp-bubble.force-show');
+    assert.ok(widgetSrc.includes('syncHostThemeTokens'), '应实现 syncHostThemeTokens 同步宿主皮肤配色');
+    assert.ok(widgetSrc.includes('role="switch"'), '开关控件应具备 role="switch" 语义');
+
+    // 禁止项
+    assert.ok(!widgetSrc.includes('transition: all'), '禁止使用 transition: all');
+    assert.ok(!widgetSrc.includes('in oklch'), '禁止使用 Chromium 易偏红的 color-mix(in oklch, ...)');
+    assert.ok(!widgetSrc.includes('content: "✦"'), '禁止保留气泡顶部星形伪元素');
+    assert.ok(!widgetSrc.includes('agp-m-aff'), '应移除粉色好感度角标 agp-m-aff');
+
+    // 3 个 MD3 Tab 标题与无 Emoji 净化校验
+    assert.ok(widgetSrc.includes('动作与查询'), '应包含 Tab: 动作与查询');
+    assert.ok(widgetSrc.includes('随机动作池'), '应包含 Tab: 随机动作池');
+    assert.ok(widgetSrc.includes('联动与外观'), '应包含 Tab: 联动与外观');
+    const emojiRe = /\p{Extended_Pictographic}/u;
+    assert.ok(!emojiRe.test(widgetSrc), 'pet-widget.js 源码不应包含任何 Emoji 字符');
+  });
+
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);
 }
 
