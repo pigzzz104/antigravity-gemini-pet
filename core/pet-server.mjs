@@ -9,6 +9,7 @@
  */
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -68,9 +69,28 @@ export function sanitizePetPrefs(input) {
     'useWebm', 'showBubbles', 'soundEnabled', 'dndMode', 'quietMode',
     'autoReact', 'randomEnabled', 'randomAllAvailable', 'roamEnabled',
     'fixedMode', 'tucked',
+    'usageSyncEnabled', 'contextAlertEnabled', 'quotaAlertEnabled',
+    'cacheAlertEnabled', 'restReminderEnabled', 'dailyReportEnabled',
+    'themeSyncEnabled',
   ];
   for (const k of boolKeys) {
     if (typeof input[k] === 'boolean') out[k] = input[k];
+  }
+  const parseFiniteNumeric = (val) => {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+    if (typeof val === 'string' && val.trim() !== '') {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  };
+  const restMin = parseFiniteNumeric(input.restIntervalMin);
+  if (restMin !== null) {
+    out.restIntervalMin = Math.max(20, Math.min(180, Math.round(restMin)));
+  }
+  const reportHour = parseFiniteNumeric(input.dailyReportHour);
+  if (reportHour !== null) {
+    out.dailyReportHour = Math.max(0, Math.min(23, Math.round(reportHour)));
   }
   if (input.sizePx !== undefined && input.sizePx !== null && Number.isFinite(Number(input.sizePx))) {
     out.sizePx = Math.max(64, Math.min(180, Math.round(Number(input.sizePx))));
@@ -203,6 +223,62 @@ function safeDecode(str) {
   }
 }
 
+const USAGE_SNAPSHOT_STALE_MS = 600_000;
+
+export function resolveUsageSnapshotPath(explicitPath) {
+  if (typeof explicitPath === 'string' && explicitPath.trim()) {
+    return path.resolve(explicitPath.trim());
+  }
+  const envPath = process.env.AGY_USAGE_SNAPSHOT_FILE;
+  if (typeof envPath === 'string' && envPath.trim()) {
+    return path.resolve(envPath.trim());
+  }
+  const home = os.homedir();
+  const candidates = [
+    path.join(home, '.gemini', 'antigravity', 'sidecar_data', 'usage-monitor', 'panel', 'data', 'cli-status-snapshot.json'),
+    path.join(home, '.gemini', 'antigravity-cli', 'sidecar_data', 'usage-monitor', 'panel', 'data', 'cli-status-snapshot.json'),
+  ];
+  let bestPath = null;
+  let bestMtime = -1;
+  for (const candidate of candidates) {
+    try {
+      const stat = fs.statSync(candidate);
+      if (stat.isFile() && stat.mtimeMs >= bestMtime) {
+        bestMtime = stat.mtimeMs;
+        bestPath = candidate;
+      }
+    } catch {}
+  }
+  return bestPath;
+}
+
+function readUsageSnapshot(explicitPath) {
+  const unavailable = { ok: true, available: false, snapshot: null, updatedAtMs: null, stale: true };
+  const targetPath = resolveUsageSnapshotPath(explicitPath);
+  if (!targetPath) return unavailable;
+  try {
+    const stat = fs.statSync(targetPath);
+    if (!stat.isFile()) return unavailable;
+    const raw = fs.readFileSync(targetPath, 'utf8').replace(/^\uFEFF/, '');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return unavailable;
+    const rawUpdated = parsed.updatedAtMs;
+    const updatedAtMs = typeof rawUpdated === 'number' && Number.isFinite(rawUpdated)
+      ? rawUpdated
+      : Math.round(stat.mtimeMs);
+    const stale = !Number.isFinite(updatedAtMs) || (Date.now() - updatedAtMs) > USAGE_SNAPSHOT_STALE_MS;
+    return {
+      ok: true,
+      available: true,
+      snapshot: parsed,
+      updatedAtMs,
+      stale,
+    };
+  } catch {
+    return unavailable;
+  }
+}
+
 /**
  * 创建独立 Gemini 娘桌宠本地回环 HTTP 服务实例。
  */
@@ -215,6 +291,9 @@ export function createPetServer(options = {}) {
     process.env.AGY_SUITE_PET_PREFS_FILE ||
     path.join(runtimeRoot, 'data', 'pet-prefs.json'),
   );
+  const usageSnapshotFile = typeof options.usageSnapshotFile === 'string' && options.usageSnapshotFile.trim()
+    ? path.resolve(options.usageSnapshotFile.trim())
+    : null;
   const startedAt = Date.now();
 
   const server = http.createServer(async (req, res) => {
@@ -299,9 +378,19 @@ export function createPetServer(options = {}) {
       return;
     }
 
-    // 2. 兼容 /api/accounts 静默空响应（独立版不含多账号模块时避免前端控制台报错）
+    // 2. 兼容 /api/accounts 静默空响应
     if (pathname === '/api/accounts') {
       sendJson(200, { ok: true, accounts: [], standalone: true });
+      return;
+    }
+
+    // 2b. 只读 usage-monitor 快照兜底接口
+    if (pathname === '/api/usage-snapshot') {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        sendJson(405, { ok: false, error: 'Method not allowed' });
+        return;
+      }
+      sendJson(200, readUsageSnapshot(usageSnapshotFile));
       return;
     }
 

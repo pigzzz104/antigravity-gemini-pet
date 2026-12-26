@@ -81,7 +81,8 @@ async function run() {
   // 启动临时独立服务端进行完整接口与安全测试
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-pet-test-'));
   const prefsFile = path.join(tmpDir, 'data', 'pet-prefs.json');
-  const { server } = createPetServer({ runtimeRoot: ROOT, prefsFile });
+  const usageSnapshotFile = path.join(tmpDir, 'usage-snapshot.json');
+  const { server } = createPetServer({ runtimeRoot: ROOT, prefsFile, usageSnapshotFile });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
 
@@ -215,6 +216,101 @@ async function run() {
       // sanitizePetPrefs 对非法输入安全返回空对象
       assert.deepEqual(sanitizePetPrefs(null), {});
       assert.deepEqual(sanitizePetPrefs([1, 2, 3]), {});
+
+      // Usage 联动与主题同步新偏好白名单及数值钳制
+      const usagePrefs = sanitizePetPrefs({
+        usageSyncEnabled: false,
+        contextAlertEnabled: true,
+        quotaAlertEnabled: false,
+        cacheAlertEnabled: true,
+        restReminderEnabled: false,
+        restIntervalMin: 500,
+        dailyReportEnabled: true,
+        dailyReportHour: -3,
+        themeSyncEnabled: false,
+      });
+      assert.equal(usagePrefs.usageSyncEnabled, false);
+      assert.equal(usagePrefs.contextAlertEnabled, true);
+      assert.equal(usagePrefs.quotaAlertEnabled, false);
+      assert.equal(usagePrefs.cacheAlertEnabled, true);
+      assert.equal(usagePrefs.restReminderEnabled, false);
+      assert.equal(usagePrefs.restIntervalMin, 180);
+      assert.equal(usagePrefs.dailyReportEnabled, true);
+      assert.equal(usagePrefs.dailyReportHour, 0);
+      assert.equal(usagePrefs.themeSyncEnabled, false);
+
+      const clampedLow = sanitizePetPrefs({
+        restIntervalMin: 5,
+        dailyReportHour: 29,
+        usageSyncEnabled: 'yes',
+        restIntervalMinBad: 99,
+      });
+      assert.equal(clampedLow.restIntervalMin, 20);
+      assert.equal(clampedLow.dailyReportHour, 23);
+      assert.equal(clampedLow.usageSyncEnabled, undefined);
+      assert.equal(clampedLow.restIntervalMinBad, undefined);
+
+      const nonNumeric = sanitizePetPrefs({
+        restIntervalMin: 'abc',
+        dailyReportHour: null,
+        themeSyncEnabled: 1,
+      });
+      assert.equal(nonNumeric.restIntervalMin, undefined);
+      assert.equal(nonNumeric.dailyReportHour, undefined);
+      assert.equal(nonNumeric.themeSyncEnabled, undefined);
+    });
+
+    await test('GET /api/usage-snapshot 读取快照、过期判定、非法 JSON 容错与跨站拦截', async () => {
+      // 文件不存在
+      const missing = await rawRequest(port, '/api/usage-snapshot');
+      assert.equal(missing.status, 200);
+      const missingData = JSON.parse(missing.body.toString('utf8'));
+      assert.deepEqual(missingData, { ok: true, available: false, snapshot: null, updatedAtMs: null, stale: true });
+
+      // 非法 JSON
+      fs.writeFileSync(usageSnapshotFile, '{broken-json', 'utf8');
+      const broken = await rawRequest(port, '/api/usage-snapshot');
+      assert.equal(broken.status, 200);
+      const brokenData = JSON.parse(broken.body.toString('utf8'));
+      assert.deepEqual(brokenData, { ok: true, available: false, snapshot: null, updatedAtMs: null, stale: true });
+
+      // 有效且新鲜快照
+      const now = Date.now();
+      const freshSnap = { updatedAtMs: now - 30_000, hasWaiting: false, activeConversation: { cascadeId: 'c1', usedPct: 42 } };
+      fs.writeFileSync(usageSnapshotFile, JSON.stringify(freshSnap), 'utf8');
+      const fresh = await rawRequest(port, '/api/usage-snapshot');
+      assert.equal(fresh.status, 200);
+      const freshData = JSON.parse(fresh.body.toString('utf8'));
+      assert.equal(freshData.ok, true);
+      assert.equal(freshData.available, true);
+      assert.equal(freshData.stale, false);
+      assert.equal(freshData.updatedAtMs, freshSnap.updatedAtMs);
+      assert.equal(freshData.snapshot.activeConversation.usedPct, 42);
+
+      // 超过 10 分钟视为过期
+      const staleSnap = { updatedAtMs: now - 700_000, hasWaiting: false };
+      fs.writeFileSync(usageSnapshotFile, JSON.stringify(staleSnap), 'utf8');
+      const stale = await rawRequest(port, '/api/usage-snapshot');
+      assert.equal(stale.status, 200);
+      const staleData = JSON.parse(stale.body.toString('utf8'));
+      assert.equal(staleData.ok, true);
+      assert.equal(staleData.available, true);
+      assert.equal(staleData.stale, true);
+      assert.equal(staleData.updatedAtMs, staleSnap.updatedAtMs);
+
+      // HEAD 与 405 Method Not Allowed
+      const headRes = await rawRequest(port, '/api/usage-snapshot', { method: 'HEAD' });
+      assert.equal(headRes.status, 200);
+      assert.equal(headRes.body.length, 0);
+
+      const postRes = await rawRequest(port, '/api/usage-snapshot', { method: 'POST' });
+      assert.equal(postRes.status, 405);
+
+      // 非本机 Origin 返回 403
+      const evilRes = await rawRequest(port, '/api/usage-snapshot', {
+        headers: { Origin: 'https://evil.example' },
+      });
+      assert.equal(evilRes.status, 403);
     });
 
     await test('隔离目录 installPet / 增量升级 / uninstallPet / purge 全流程', async () => {
