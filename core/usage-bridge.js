@@ -506,7 +506,7 @@
       ctxParts.push(zh ? `命中 ${Math.round(ctx.cacheHitPct)}%` : `cache ${Math.round(ctx.cacheHitPct)}%`);
     }
     if (ctxParts.length > 0) {
-      lines.push(`${zh ? '上下文' : 'Context'} ${ctxParts.join(' · ')}`);
+      lines.push(`${zh ? '上下文' : 'Context'} ${ctxParts.join(zh ? '，' : ', ')}`);
     }
 
     const qParts = [];
@@ -521,7 +521,7 @@
     if (eta) qParts.push(eta);
     if (qParts.length > 0) {
       const poolPrefix = quota.poolLabel ? `${quota.poolLabel} ` : '';
-      lines.push(`${poolPrefix}${zh ? '额度' : 'Quota'} ${qParts.join(' · ')}`);
+      lines.push(`${poolPrefix}${zh ? '额度' : 'Quota'} ${qParts.join(zh ? '，' : ', ')}`);
     }
 
     if (lines.length === 0) {
@@ -540,9 +540,9 @@
     const cost = (safeNum(todayData.costUsd) ?? 0).toFixed(2);
     const saved = (safeNum(todayData.savedCostUsd) ?? 0).toFixed(2);
     if (zh) {
-      return `今日战报 ${calls} 次调用 · ${tokStr} Token\n等效费用 $${cost} · 缓存节省 $${saved}`;
+      return `今日战报 ${calls} 次调用，${tokStr} Token\n等效费用 $${cost}，缓存节省 $${saved}`;
     }
-    return `Today: ${calls} calls · ${tokStr} tokens\nEst. $${cost} · Saved $${saved}`;
+    return `Today: ${calls} calls, ${tokStr} tokens\nEst. $${cost}, Saved $${saved}`;
   }
 
   return {

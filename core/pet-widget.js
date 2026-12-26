@@ -491,6 +491,7 @@
 
   const UI_ICONS = Object.freeze({
     close: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    heart: '<svg class="agp-ico agp-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.5a4.6 4.6 0 0 1 6.5-6.5L12 7.6l.6-.6a4.6 4.6 0 0 1 6.5 6.5Z"/></svg>',
     play: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>',
     pulse: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
     chart: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>',
@@ -859,7 +860,7 @@
           if (showToast) {
             const sc = Object.keys(assetManifest.sprites).length;
             const wc = Object.keys(assetManifest.webm).length;
-            showBubble(t(`已重新扫描素材 · ${sc} 帧立绘 · ${wc} 个动画`, `Rescanned: ${sc} sprites · ${wc} clips`), 3600, { force: true });
+            showBubble(t(`已重新扫描素材：${sc} 帧立绘，${wc} 个动画`, `Rescanned: ${sc} sprites, ${wc} clips`), 3600, { force: true });
           }
         }
         return true;
@@ -1559,6 +1560,10 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
+      .agp-ico-sm {
+        width: 13px;
+        height: 13px;
+      }
 
       /* 状态徽章 */
       #agy-gemini-pet-root .agp-status-pill {
@@ -1714,10 +1719,26 @@
         background: var(--md-sys-color-surface-container);
       }
       .agp-m-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         font-weight: 600;
         font-size: 14px;
         line-height: 1.3;
         color: var(--md-sys-color-on-surface);
+      }
+      .agp-affinity-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-size: 11px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
       }
       .agp-m-close {
         border: none;
@@ -1792,6 +1813,9 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
+      }
+      .agp-m-body > * {
+        flex-shrink: 0;
       }
       .agp-m-section-label {
         font-size: 11px;
@@ -1972,11 +1996,15 @@
       .agp-pool-list {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
+        flex: none;
+        padding-right: 2px;
       }
       .agp-pool-item {
         display: flex;
         align-items: center;
+        flex-shrink: 0;
+        min-height: 36px;
         gap: 8px;
         padding: 6px 8px;
         border-radius: 10px;
@@ -2035,23 +2063,36 @@
       }
       .agp-btn-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: minmax(34px, auto);
+        align-content: start;
         gap: 6px;
+        flex: none;
+        padding-right: 2px;
       }
       .agp-action-btn {
+        display: flex;
+        align-items: center;
+        min-height: 34px;
         border: 1px solid var(--md-sys-color-outline-variant);
         background: var(--md-sys-color-surface-container);
         color: var(--md-sys-color-on-surface);
         border-radius: 10px;
-        padding: 7px 10px;
+        padding: 6px 10px;
         font-size: 12.5px;
         font-weight: 400;
+        line-height: 1.3;
         text-align: left;
         cursor: pointer;
-        white-space: nowrap;
+        overflow: hidden;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-action-btn-label {
+        display: block;
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
-        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+        white-space: nowrap;
       }
       .agp-action-btn:hover {
         background: var(--md-sys-color-surface-container-high);
@@ -2387,7 +2428,7 @@
     return prefs.showBubbles;
   }
 
-  function spawnParticles(chars = ['+', '*', '·'], count = 5) {
+  function spawnParticles(chars = ['+', '*'], count = 5) {
     if (disposed || !particlesLayerEl || !rootEl) return;
     const rect = rootEl.getBoundingClientRect();
     const cx = rect.left + rect.width * 0.5;
@@ -3186,7 +3227,7 @@
     if (announce) {
       const f = FESTIVALS[fid] || FESTIVALS.none;
       showBubble(isZh() ? f.greetingZh : f.greetingEn, 4200);
-      spawnParticles(['+', '·', '*'], 5);
+      spawnParticles(['+', '*'], 5);
     }
   }
 
@@ -3363,8 +3404,8 @@
     } else if (evt.level === 'expiring') {
       const tok = bridgeApi ? bridgeApi.formatCompactTokens(evt.contextTokens) : '';
       msg = zh
-        ? `Prompt Cache 约 ${evt.remainingSec}s 后过期${tok ? ` · ${tok}` : ''}`
-        : `Prompt cache expires in ~${evt.remainingSec}s${tok ? ` · ${tok}` : ''}`;
+        ? `Prompt Cache 约 ${evt.remainingSec}s 后过期${tok ? `，${tok}` : ''}`
+        : `Prompt cache expires in ~${evt.remainingSec}s${tok ? `, ${tok}` : ''}`;
     } else if (evt.level === 'rest') {
       msg = zh
         ? `已连续工作 ${evt.minutes} 分钟，起身活动休息一下`
@@ -3500,7 +3541,7 @@
           lastAnomalySig = sig;
           const kindText = norm.anomaly.primaryKind || 'error';
           playAction('work_error', {
-            bubbleText: t(`检测到运行异常 · ${kindText}`, `Runtime anomaly · ${kindText}`),
+            bubbleText: t(`检测到运行异常：${kindText}`, `Runtime anomaly: ${kindText}`),
             durationMs: 5000,
             isAlert: true,
           });
@@ -3612,7 +3653,7 @@
         item.notified = true;
         dirty = true;
         playAction('wait', {
-          bubbleText: t(`待办到期 · ${item.text}`, `Todo due · ${item.text}`),
+          bubbleText: t(`待办到期：${item.text}`, `Todo due: ${item.text}`),
           durationMs: 6000,
           forceBubble: true,
         });
@@ -3688,8 +3729,8 @@
       }).join('');
 
       body.innerHTML = `
-        ${buildMdSwitchRow('random', t(`启用随机动作 · 池内 ${enabledCount} 项`, `Random idle actions · ${enabledCount}`), prefs.randomEnabled)}
-        ${buildMdSwitchRow('randomAll', t(`全量已有动画自动纳入 · ${totalReady} 项`, `Include all available clips · ${totalReady}`), isAllMode)}
+        ${buildMdSwitchRow('random', t(`启用随机动作 ${enabledCount}`, `Random idle actions ${enabledCount}`), prefs.randomEnabled)}
+        ${buildMdSwitchRow('randomAll', t(`全量已有动画自动纳入 ${totalReady}`, `Include all available clips ${totalReady}`), isAllMode)}
         ${buildMdSwitchRow('roam', t('允许移动与巡游动作', 'Allow roam animations'), prefs.roamEnabled && !prefs.fixedMode)}
 
         <div class="agp-m-row">
@@ -3770,7 +3811,7 @@
       const shownIds = getAvailableActionIds(activeCatFilter, false);
       const gridBtns = shownIds.map((id) => {
         const a = ACTIONS[id];
-        return `<button type="button" class="agp-action-btn" data-play-id="${id}">${escHtml(isZh() ? a.zh : a.en)}</button>`;
+        return `<button type="button" class="agp-action-btn" data-play-id="${id}"><span class="agp-action-btn-label">${escHtml(isZh() ? a.zh : a.en)}</span></button>`;
       }).join('');
 
       const todoRows = (prefs.todos || []).map((item) => `
@@ -3790,9 +3831,9 @@
         </div>
 
         <div class="agp-m-divider"></div>
-        <div class="agp-m-section-label">${escHtml(t(`动画点播 · ${totalReady} 项可用`, `Animations · ${totalReady} Ready`))}</div>
+        <div class="agp-m-section-label">${escHtml(t(`动画点播 ${totalReady}`, `Animations ${totalReady}`))}</div>
         <div class="agp-m-chip-bar">${buildCatChips()}</div>
-        <div class="agp-btn-grid" style="max-height:210px;overflow:auto;">${gridBtns}</div>
+        <div class="agp-btn-grid" style="max-height:220px;overflow-y:auto;">${gridBtns}</div>
 
         <div class="agp-m-divider"></div>
         <div class="agp-m-section-label">${escHtml(t('倒计时待办', 'Countdown Todos'))}</div>
@@ -3829,7 +3870,7 @@
         if (!parsed) return;
         prefs.todos = [parsed, ...(prefs.todos || [])].slice(0, 10);
         savePrefs();
-        showBubble(t(`已添加待办 · ${parsed.text}`, `Saved todo · ${parsed.text}`), 3400);
+        showBubble(t(`已添加待办：${parsed.text}`, `Saved todo: ${parsed.text}`), 3400);
         playSound('nya');
         rerender();
       });
@@ -4085,6 +4126,8 @@
   function renderMenuBody() {
     if (menuEl) {
       syncHostThemeTokens();
+      const affVal = menuEl.querySelector('[data-agp-affinity]');
+      if (affVal) affVal.textContent = String(prefs.affinity || 0);
       menuEl.querySelectorAll('.agp-m-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeMenuTab);
       });
@@ -4501,7 +4544,10 @@
     menuEl.setAttribute(SKIP_I18N_ATTR, 'true');
     menuEl.innerHTML = `
       <div class="agp-m-head">
-        <span class="agp-m-title">${escHtml(t('Gemini 伴生控制', 'Gemini Companion'))}</span>
+        <span class="agp-m-title">
+          <span>${escHtml(t('Gemini 伴生控制', 'Gemini Companion'))}</span>
+          <span class="agp-affinity-pill" title="${escHtml(t('好感度', 'Affinity'))}">${UI_ICONS.heart}<span data-agp-affinity>${prefs.affinity || 0}</span></span>
+        </span>
         <button type="button" class="agp-m-close" aria-label="Close">${UI_ICONS.close}</button>
       </div>
       <div class="agp-m-tabs" role="tablist">

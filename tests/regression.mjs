@@ -761,6 +761,12 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('联动与外观'), '应包含 Tab: 联动与外观');
     const emojiRe = /\p{Extended_Pictographic}/u;
     assert.ok(!emojiRe.test(widgetSrc), 'pet-widget.js 源码不应包含任何 Emoji 字符');
+    assert.ok(!widgetSrc.includes('·'), 'pet-widget.js 源码不应包含中点分隔符');
+    const bridgeSrc = fs.readFileSync(path.join(ROOT, 'core', 'usage-bridge.js'), 'utf8');
+    assert.ok(!bridgeSrc.includes('·'), 'usage-bridge.js 源码不应包含中点分隔符');
+    assert.ok(widgetSrc.includes('agp-affinity-pill'), '标题栏应保留 MD3 好感度胶囊');
+    assert.ok(widgetSrc.includes('grid-auto-rows: minmax(34px, auto)'), '动画网格应锁定最小行高防止挤压');
+    assert.ok(widgetSrc.includes('flex-shrink: 0'), '面板内容子区段应禁止被 flex 纵向压缩');
   });
 
   await test('评审修复边界回归测试：跨窗口隔离、快照过期、异常去重、休眠重置与未知家族 TTL', () => {
