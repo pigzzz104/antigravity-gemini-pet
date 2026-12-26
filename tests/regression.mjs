@@ -715,6 +715,21 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.match(bootSrc, /__agyGeminiPetCleanup/);
   });
 
+  await test('pet-widget.js 接入 Usage Monitor 双通道查询、本地缓存闹钟与提醒契约', () => {
+    const widgetSrc = fs.readFileSync(path.join(ROOT, 'core', 'pet-widget.js'), 'utf8');
+    assert.ok(widgetSrc.includes('__AGUsageMonitorBridge'), '应动态读取 window.__AGUsageMonitorBridge');
+    assert.ok(widgetSrc.includes('includeSteps=0'), '主通道常规轮询应携带 includeSteps=0');
+    assert.ok(widgetSrc.includes('/api/usage-snapshot'), '应具备 /api/usage-snapshot 兜底请求');
+    assert.ok(widgetSrc.includes('scope=consumption&range=today'), '应支持今日消费聚合回落请求');
+    assert.ok(widgetSrc.includes('computePromptCacheAlarmDelayMs'), '应使用 computePromptCacheAlarmDelayMs 调度本地缓存闹钟');
+    assert.ok(widgetSrc.includes('queryUsageStatus'), '应导出 queryUsageStatus 方法');
+    assert.ok(widgetSrc.includes('queryDailyReport'), '应导出 queryDailyReport 方法');
+    assert.ok(widgetSrc.includes('agp_daily_report_date_v1'), '应持久化每日战报日期键 agp_daily_report_date_v1');
+    assert.ok(widgetSrc.includes('force-show'), 'showBubble 应支持 force-show 覆盖零气泡隐藏');
+    assert.ok(!widgetSrc.includes('/api/accounts'), '不应继续轮询 /api/accounts');
+    assert.ok(!widgetSrc.includes('开启多账号模块后可实时洞察'), '应移除旧多账号模块提示文案');
+  });
+
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);
 }
 

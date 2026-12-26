@@ -4,6 +4,7 @@
   const SKIP_I18N_ATTR = 'data-ag-localization-skip';
   const STORAGE_KEY = '__agy_gemini_pet_v3__';
   const LEGACY_STORAGE_KEY = '__agy_gemini_pet_v2__';
+  const DAILY_REPORT_STORAGE_KEY = 'agp_daily_report_date_v1';
   const VERSION = '4.0.0';
   const LOOPBACK_API = 'http://127.0.0.1:19823';
 
@@ -60,6 +61,15 @@
     pats: 0,
     feeds: 0,
     todos: [],
+    usageSyncEnabled: true,
+    contextAlertEnabled: true,
+    quotaAlertEnabled: true,
+    cacheAlertEnabled: true,
+    restReminderEnabled: true,
+    restIntervalMin: 45,
+    dailyReportEnabled: true,
+    dailyReportHour: 21,
+    themeSyncEnabled: true,
   };
 
   // ---- 节日与时段装扮注册表（支持公历 + 零依赖 ICU 中国农历自动感知 + 手动一键预览） ----
@@ -410,8 +420,17 @@
   let blinkUntil = 0;
   let nextRandomAt = Date.now() + 26000;
   let bubbleTimer = null;
-  let lastQuotaTier = '';
-  let lastQuotaInfo = null;
+  let lastUsageSnapshot = null;
+  let lastUsageCascadeId = '';
+  let lastAnomalySig = '';
+  const usageContextAlertState = {};
+  const usageQuotaAlertState = {};
+  const usageCacheAlertState = {};
+  const usageRestState = {};
+  const usageDailyReportState = { lastReportedDate: '' };
+  try {
+    usageDailyReportState.lastReportedDate = localStorage.getItem(DAILY_REPORT_STORAGE_KEY) || '';
+  } catch {}
   let activeSlot = 0; // A/B 双缓冲槽位 0 | 1
   let shownMediaKey = '';
 
@@ -454,7 +473,9 @@
   let observedComposerEls = [];
   let alignQueued = false;
   let periodicTimer = null;
-  let quotaPollTimer = null;
+  let usagePollTimer = null;
+  let usageIdleSyncTimer = null;
+  let cacheAlarmTimer = null;
   const cleanups = [];
 
   function isZh() {
@@ -1360,7 +1381,7 @@
       #agy-gemini-pet-root .agp-spin-ccw { animation: agpSpinCcw 3.1s linear infinite; }
       #agy-gemini-pet-root .agp-wrench-swing { animation: agpWrenchSwing 1.15s ease-in-out infinite; }
       #agy-gemini-pet-root .agp-lens-scan { animation: agpLensScan 1.8s ease-in-out infinite; }
-      #agy-gemini-pet-root.bubbles-off .agp-bubble,
+      #agy-gemini-pet-root.bubbles-off .agp-bubble:not(.force-show),
       #agy-gemini-pet-root.bubbles-off .agp-status-pill { display: none !important; }
 
       /* 状态徽章 */
@@ -2006,21 +2027,27 @@
     bubbleEl.style.setProperty('--agp-bubble-shift-x', `${Math.round(shiftX)}px`);
   }
 
-  function showBubble(text, durationMs = 4200, isAlert = false) {
+  function showBubble(text, durationMs = 4200, isAlertOrOpts = false) {
     if (disposed || !bubbleEl || !text) return;
-    if (prefs.showBubbles === false) {
-      bubbleEl.classList.remove('show');
+    const opts = isAlertOrOpts && typeof isAlertOrOpts === 'object'
+      ? isAlertOrOpts
+      : { isAlert: !!isAlertOrOpts, force: false };
+    const isAlert = !!opts.isAlert;
+    const force = !!opts.force;
+    if (prefs.showBubbles === false && !force) {
+      bubbleEl.classList.remove('show', 'force-show');
       return;
     }
-    if ((prefs.dndMode || prefs.quietMode) && !isAlert) return;
+    if ((prefs.dndMode || prefs.quietMode) && !isAlert && !force) return;
     bubbleEl.textContent = text;
-    bubbleEl.classList.toggle('is-alert', !!isAlert);
+    bubbleEl.classList.toggle('is-alert', isAlert);
+    bubbleEl.classList.toggle('force-show', force);
     positionBubbleSafe();
     bubbleEl.classList.add('show');
     requestAnimationFrame(() => positionBubbleSafe());
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => {
-      if (bubbleEl) bubbleEl.classList.remove('show');
+      if (bubbleEl) bubbleEl.classList.remove('show', 'force-show');
     }, Math.max(1600, durationMs));
   }
 
@@ -2787,7 +2814,12 @@
 
     if (act.sound && !opts.silentSound) playSound(act.sound);
     const msg = opts.bubbleText !== undefined ? opts.bubbleText : pickLine(id);
-    if (msg) showBubble(msg, Math.min(5600, Math.max(2800, durationMs)), id === 'work_wait' || id === 'work_error');
+    if (msg) {
+      showBubble(msg, Math.min(6200, Math.max(2800, durationMs)), {
+        isAlert: id === 'work_wait' || id === 'work_error' || !!opts.isAlert,
+        force: !!opts.forceBubble,
+      });
+    }
     syncVisualMedia();
     return true;
   }
@@ -2865,69 +2897,369 @@
     refreshAllControlPanels();
   }
 
-  // ---- 额度与 Antigravity 运行态联动 ----
-  async function checkQuota(manual = false) {
-    if (disposed) return null;
+  // ---- Usage Monitor 双通道查询、本地缓存闹钟与主动提醒 ----
+  function getUsageSnapshotApiUrl() {
+    if (typeof window.__agyPetAssetBase === 'string' && window.__agyPetAssetBase.trim()) {
+      return window.__agyPetAssetBase.replace(/\/api\/suite\/pet-assets\/?$/, '/api/usage-snapshot');
+    }
+    return `${LOOPBACK_API}/api/usage-snapshot`;
+  }
+
+  function readUsageMonitorBridge() {
+    const b = window.__AGUsageMonitorBridge;
+    if (!b || typeof b !== 'object') return null;
+    const port = Number(b.port);
+    const token = typeof b.token === 'string' ? b.token.trim() : '';
+    if (!Number.isInteger(port) || port <= 0 || port > 65535 || !token) return null;
+    return {
+      port,
+      token,
+      endpointId: typeof b.endpointId === 'string' && b.endpointId.trim() ? b.endpointId.trim() : '',
+      hostRouteCascadeId: typeof b.hostRouteCascadeId === 'string' ? b.hostRouteCascadeId.trim() : '',
+    };
+  }
+
+  function resolveCurrentCascadeId(bridgeInfo) {
+    if (bridgeInfo && bridgeInfo.hostRouteCascadeId) return bridgeInfo.hostRouteCascadeId;
     try {
-      const res = await fetch(`${LOOPBACK_API}/api/accounts`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const accounts = Array.isArray(data?.accounts) ? data.accounts : [];
-      const active = accounts.find((a) => a.active || a.isCurrent) || accounts[0];
-      const buckets = active?.quota?.buckets || active?.buckets || [];
-      let minPct = null;
-      for (const b of buckets) {
-        const pct = typeof b.remainingPct === 'number' ? b.remainingPct : (typeof b.remainingFraction === 'number' ? Math.round(b.remainingFraction * 100) : null);
-        if (pct !== null && (minPct === null || pct < minPct)) minPct = Math.round(pct);
-      }
-      if (minPct === null) {
-        if (manual) showBubble(t('当前未读到账号额度（开启多账号模块后可实时洞察）', 'No quota data yet (enable Multi-Account module to inspect)'), 3800);
-        return null;
-      }
-      lastQuotaInfo = { remainingPct: minPct, updatedAt: Date.now() };
-      let tier = 'normal';
-      let act = 'bal_normal';
-      let msg = t(`📊 当前模型剩余额度 ${minPct}%，状态平稳~`, `📊 Quota at ${minPct}% — steady~`);
-      let isAlert = false;
-      if (minPct >= 80) {
-        tier = 'rich';
-        act = 'bal_full';
-        msg = t(`💰 额度满溢（剩余 ${minPct}%），敞开用喵~`, `💰 Quota overflowing (${minPct}%)!`);
-      } else if (minPct >= 60) {
-        tier = 'good';
-        act = 'bal_jingling';
-        msg = t(`🪙 金袋叮当（剩余 ${minPct}%），充裕得很~`, `🪙 Quota healthy (${minPct}%)~`);
-      } else if (minPct >= 40) {
-        tier = 'normal';
-        act = 'bal_normal';
-      } else if (minPct >= 20) {
-        tier = 'low';
-        act = 'bal_frown';
-        isAlert = true;
-        msg = t(`🤨 额度偏低（仅剩 ${minPct}%），省着点用或切号喵！`, `🤨 Quota getting low (${minPct}%)!`);
-      } else if (minPct > 0) {
-        tier = 'empty';
-        act = 'bal_empty';
-        isAlert = true;
-        msg = t(`💨 袋空如洗！仅剩 ${minPct}%，建议切号啦！`, `💨 Quota almost empty (${minPct}%)!`);
-      } else {
-        tier = 'empty';
-        act = 'bal_zero';
-        isAlert = true;
-        msg = t(`👻 分文不剩（0%），快切换账号补充能量！`, `👻 Quota depleted (0%)!`);
-      }
-      if (manual || (tier !== lastQuotaTier && (tier === 'low' || tier === 'empty'))) {
-        lastQuotaTier = tier;
-        playAction(act, { bubbleText: msg, durationMs: 4600 });
-        if (isAlert) setStatusPill(`${minPct}%`, true);
-      } else {
-        lastQuotaTier = tier;
-      }
-      return lastQuotaInfo;
+      const m = String(window.location?.href || '').match(/\/c\/([0-9a-f-]{8,})/i);
+      if (m && m[1]) return m[1];
+    } catch {}
+    try {
+      const view = document.querySelector('[data-testid="conversation-view"][data-cascade-id]');
+      const cid = view?.getAttribute('data-cascade-id');
+      if (cid) return cid.trim();
+    } catch {}
+    return '';
+  }
+
+  async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 2500) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        headers,
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) return null;
+      return await res.json();
     } catch {
-      if (manual) showBubble(t('暂未读到额度数据，先陪你写代码喵~', 'Quota endpoint unavailable right now~'), 3200);
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function fetchUsageTelemetry({ includeToday = false, needAnomalyFallback = false } = {}) {
+    const bridgeApi = window.__agyUsageBridge;
+    if (!bridgeApi) return null;
+    const bridgeInfo = readUsageMonitorBridge();
+    const cid = resolveCurrentCascadeId(bridgeInfo);
+    let bridgePayload = null;
+
+    if (bridgeInfo) {
+      const headers = { 'X-Usage-Monitor-Token': bridgeInfo.token };
+      if (bridgeInfo.endpointId) headers['X-Usage-Monitor-Endpoint'] = bridgeInfo.endpointId;
+      const qs = cid ? `convId=${encodeURIComponent(cid)}&includeSteps=0` : 'includeSteps=0';
+      bridgePayload = await fetchJsonWithTimeout(`http://127.0.0.1:${bridgeInfo.port}/api/telemetry?${qs}`, headers, 2500);
+      if (bridgePayload && includeToday && !bridgePayload?.consumption?.presets?.today?.account) {
+        const todayPayload = await fetchJsonWithTimeout(
+          `http://127.0.0.1:${bridgeInfo.port}/api/telemetry?scope=consumption&range=today`,
+          headers,
+          2500,
+        );
+        const todayAcc = todayPayload?.consumption?.account || todayPayload?.consumption?.presets?.today?.account;
+        if (todayAcc) {
+          bridgePayload = {
+            ...bridgePayload,
+            consumption: {
+              ...(bridgePayload.consumption || {}),
+              account: todayAcc,
+            },
+          };
+        }
+      }
+    }
+
+    let fallbackSnapshot = null;
+    if (!bridgePayload || needAnomalyFallback) {
+      const snapRes = await fetchJsonWithTimeout(getUsageSnapshotApiUrl(), {}, 2000);
+      if (snapRes && snapRes.available && snapRes.snapshot) {
+        fallbackSnapshot = snapRes.snapshot;
+      }
+    }
+
+    if (!bridgePayload && !fallbackSnapshot) return null;
+    const normalized = bridgeApi.normalizeTelemetrySnapshot(bridgePayload, fallbackSnapshot, Date.now(), cid);
+    normalized._hasBridge = Boolean(bridgePayload);
+    lastUsageSnapshot = normalized;
+    return normalized;
+  }
+
+  function clearPromptCacheAlarm() {
+    if (cacheAlarmTimer) {
+      clearTimeout(cacheAlarmTimer);
+      cacheAlarmTimer = null;
+    }
+  }
+
+  function schedulePromptCacheAlarm(promptCache) {
+    clearPromptCacheAlarm();
+    const bridgeApi = window.__agyUsageBridge;
+    if (disposed || !bridgeApi || !prefs.usageSyncEnabled || !prefs.cacheAlertEnabled || prefs.dndMode || !promptCache) {
+      return;
+    }
+    const delayMs = bridgeApi.computePromptCacheAlarmDelayMs(promptCache, Date.now());
+    if (delayMs === null || delayMs <= 0) return;
+    cacheAlarmTimer = setTimeout(async () => {
+      cacheAlarmTimer = null;
+      if (disposed || !prefs.usageSyncEnabled || !prefs.cacheAlertEnabled || prefs.dndMode) return;
+      const fresh = await fetchUsageTelemetry({ includeToday: false, needAnomalyFallback: false });
+      if (!fresh || !fresh.promptCache) return;
+      const evt = bridgeApi.evaluatePromptCacheAlert(usageCacheAlertState, fresh.promptCache);
+      if (evt) dispatchUsageAlert(evt);
+    }, delayMs + 150);
+  }
+
+  function dispatchUsageAlert(evt) {
+    if (!evt || disposed) return;
+    const bridgeApi = window.__agyUsageBridge;
+    const zh = isZh();
+    let msg = '';
+    let isAlert = false;
+
+    if (evt.level === 'zero') {
+      isAlert = true;
+      msg = zh
+        ? `${evt.poolLabel} 额度已耗尽 0%，建议切换模型或账号`
+        : `${evt.poolLabel} quota depleted (0%)`;
+      setStatusPill('0%', true);
+    } else if (evt.level === 'empty') {
+      isAlert = true;
+      msg = zh
+        ? `${evt.poolLabel} 剩余额度仅 ${Math.round(evt.minRemainingPct)}%，即将耗尽`
+        : `${evt.poolLabel} quota critical: ${Math.round(evt.minRemainingPct)}% left`;
+      setStatusPill(`${Math.round(evt.minRemainingPct)}%`, true);
+    } else if (evt.level === 'low') {
+      isAlert = true;
+      msg = zh
+        ? `${evt.poolLabel} 剩余额度 ${Math.round(evt.minRemainingPct)}%，注意分配用量`
+        : `${evt.poolLabel} quota low: ${Math.round(evt.minRemainingPct)}% left`;
+    } else if (evt.level === 'critical') {
+      isAlert = true;
+      msg = zh
+        ? `上下文已用 ${Math.round(evt.usedPct)}%，建议尽快压缩或新开对话`
+        : `Context at ${Math.round(evt.usedPct)}% — compact or start fresh`;
+      setStatusPill(`${Math.round(evt.usedPct)}%`, true);
+    } else if (evt.level === 'warn') {
+      msg = zh
+        ? `上下文已用 ${Math.round(evt.usedPct)}%，接近自动压缩阈值`
+        : `Context at ${Math.round(evt.usedPct)}% — nearing compaction`;
+    } else if (evt.level === 'expiring') {
+      const tok = bridgeApi ? bridgeApi.formatCompactTokens(evt.contextTokens) : '';
+      msg = zh
+        ? `Prompt Cache 约 ${evt.remainingSec}s 后过期${tok ? ` · ${tok}` : ''}`
+        : `Prompt cache expires in ~${evt.remainingSec}s${tok ? ` · ${tok}` : ''}`;
+    } else if (evt.level === 'rest') {
+      msg = zh
+        ? `已连续工作 ${evt.minutes} 分钟，起身活动休息一下`
+        : `Worked ${evt.minutes} min straight — time for a short break`;
+    } else if (evt.level === 'daily_report') {
+      msg = bridgeApi ? bridgeApi.formatDailyReportBubble(evt.today, zh) : '';
+      try {
+        localStorage.setItem(DAILY_REPORT_STORAGE_KEY, evt.dateKey);
+      } catch {}
+    }
+
+    if (msg) {
+      playAction(evt.action || 'bal_normal', {
+        bubbleText: msg,
+        durationMs: 6000,
+        isAlert,
+        forceBubble: true,
+      });
+    }
+  }
+
+  async function queryUsageStatus() {
+    if (disposed) return null;
+    const bridgeApi = window.__agyUsageBridge;
+    if (!bridgeApi) return null;
+    const norm = await fetchUsageTelemetry({ includeToday: false, needAnomalyFallback: false });
+    if (!norm) {
+      showBubble(
+        t('暂未读取到 Usage Monitor 数据，请确认插件正在运行', 'Usage Monitor data unavailable'),
+        3800,
+        { force: true },
+      );
       return null;
     }
+    const act = bridgeApi.pickUsageStatusAction(norm);
+    const msg = bridgeApi.formatStatusBubble(norm, isZh(), Date.now());
+    playAction(act, {
+      bubbleText: msg,
+      durationMs: 6000,
+      isAlert: act === 'work_error' || act === 'bal_zero' || act === 'bal_empty',
+      forceBubble: true,
+    });
+    return norm;
+  }
+
+  async function queryDailyReport() {
+    if (disposed) return null;
+    const bridgeApi = window.__agyUsageBridge;
+    if (!bridgeApi) return null;
+    const norm = await fetchUsageTelemetry({ includeToday: true, needAnomalyFallback: false });
+    if (!norm) {
+      showBubble(
+        t('暂未读取到 Usage Monitor 数据，请确认插件正在运行', 'Usage Monitor data unavailable'),
+        3800,
+        { force: true },
+      );
+      return null;
+    }
+    if (!norm.today) {
+      const hint = norm._hasBridge
+        ? t('今日暂无模型调用记录', 'No model calls recorded today')
+        : t('当前处于快照模式，请保持 Usage Monitor 窗口桥接开启以查看今日战报', 'Window bridge required for today report');
+      showBubble(hint, 4200, { force: true });
+      return null;
+    }
+    const msg = bridgeApi.formatDailyReportBubble(norm.today, isZh());
+    playAction('work_result', {
+      bubbleText: msg,
+      durationMs: 6200,
+      forceBubble: true,
+    });
+    return norm.today;
+  }
+
+  function scheduleIdleUsageSync() {
+    if (usageIdleSyncTimer) clearTimeout(usageIdleSyncTimer);
+    usageIdleSyncTimer = setTimeout(() => {
+      usageIdleSyncTimer = null;
+      if (!disposed) runUsageBackgroundSync({ reason: 'idle' });
+    }, 2000);
+  }
+
+  async function runUsageBackgroundSync({ reason = 'poll' } = {}) {
+    if (disposed) return null;
+    const bridgeApi = window.__agyUsageBridge;
+    if (!bridgeApi) return null;
+    if (!prefs.usageSyncEnabled && !prefs.autoReact) {
+      clearPromptCacheAlarm();
+      return null;
+    }
+
+    const now = Date.now();
+    const d = new Date(now);
+    const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const targetHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Number(prefs.dailyReportHour) : 21;
+    const needToday = Boolean(
+      prefs.usageSyncEnabled &&
+      prefs.dailyReportEnabled &&
+      !prefs.dndMode &&
+      d.getHours() >= targetHour &&
+      usageDailyReportState.lastReportedDate !== todayKey,
+    );
+    const needAnomalyFallback = reason === 'idle' || !!prefs.autoReact;
+
+    const norm = await fetchUsageTelemetry({ includeToday: needToday, needAnomalyFallback });
+    if (!norm || disposed) return null;
+
+    if (norm.isRunning || (norm.cascadeId && lastUsageCascadeId && norm.cascadeId !== lastUsageCascadeId)) {
+      clearPromptCacheAlarm();
+    }
+    if (norm.cascadeId) lastUsageCascadeId = norm.cascadeId;
+
+    // 精确工作态同步，独立受 prefs.autoReact 控制
+    if (prefs.autoReact) {
+      if (norm.waiting.hasWaiting && workState !== 'wait') {
+        workState = 'wait';
+        sleeping = false;
+        roamMode = 'idle';
+        setStatusPill(t('待确认', 'Wait'), true);
+        playAction('work_wait', { durationMs: 5200 });
+      }
+      if (norm.anomaly) {
+        const sig = `${norm.cascadeId}:${norm.anomaly.stepCount}:${norm.anomaly.primaryKind}:${norm.anomaly.count}`;
+        if (sig !== lastAnomalySig) {
+          lastAnomalySig = sig;
+          const kindText = norm.anomaly.primaryKind || 'error';
+          playAction('work_error', {
+            bubbleText: t(`检测到运行异常 · ${kindText}`, `Runtime anomaly · ${kindText}`),
+            durationMs: 5000,
+            isAlert: true,
+          });
+        }
+      }
+    }
+
+    // 5 项主动提醒，受 usageSyncEnabled 与 dndMode 共同控制
+    if (!prefs.usageSyncEnabled || prefs.dndMode) {
+      clearPromptCacheAlarm();
+      return norm;
+    }
+
+    const isActive = Boolean(norm.isRunning || workState !== 'idle');
+    if (prefs.restReminderEnabled && isActive) {
+      bridgeApi.advanceRestTracker(usageRestState, true, now, prefs.restIntervalMin);
+    }
+
+    // 6 级优先级短路评估，每轮最多触发最高优先级一条
+    let alertEvt = null;
+
+    if (prefs.quotaAlertEnabled) {
+      const qPeek = bridgeApi.evaluateQuotaAlert(
+        { pools: { ...(usageQuotaAlertState.pools || {}) } },
+        norm.quota,
+      );
+      if (qPeek && (qPeek.level === 'zero' || qPeek.level === 'empty')) {
+        alertEvt = bridgeApi.evaluateQuotaAlert(usageQuotaAlertState, norm.quota);
+      }
+    }
+
+    if (!alertEvt && prefs.contextAlertEnabled) {
+      const cPeek = bridgeApi.evaluateContextAlert({ ...usageContextAlertState }, norm.context, norm.cascadeId);
+      if (cPeek && cPeek.level === 'critical') {
+        alertEvt = bridgeApi.evaluateContextAlert(usageContextAlertState, norm.context, norm.cascadeId);
+      }
+    }
+
+    if (!alertEvt && prefs.cacheAlertEnabled && norm.promptCache) {
+      alertEvt = bridgeApi.evaluatePromptCacheAlert(usageCacheAlertState, norm.promptCache);
+    }
+
+    if (!alertEvt && prefs.contextAlertEnabled) {
+      alertEvt = bridgeApi.evaluateContextAlert(usageContextAlertState, norm.context, norm.cascadeId);
+    }
+
+    if (!alertEvt && prefs.quotaAlertEnabled) {
+      alertEvt = bridgeApi.evaluateQuotaAlert(usageQuotaAlertState, norm.quota);
+    }
+
+    if (!alertEvt && prefs.restReminderEnabled && !isActive) {
+      alertEvt = bridgeApi.advanceRestTracker(usageRestState, false, now, prefs.restIntervalMin);
+    }
+
+    if (!alertEvt && prefs.dailyReportEnabled && !isActive) {
+      alertEvt = bridgeApi.evaluateDailyReportTrigger(
+        usageDailyReportState,
+        norm.today,
+        isActive,
+        now,
+        targetHour,
+      );
+    }
+
+    if (alertEvt) {
+      dispatchUsageAlert(alertEvt);
+    }
+
+    if (!alertEvt || alertEvt.level !== 'expiring') {
+      schedulePromptCacheAlarm(norm.promptCache);
+    }
+    return norm;
   }
 
   // 轻量待办解析（复刻 antigravity-pet 的 "25m 喝水" 倒计时提醒）
@@ -3138,10 +3470,11 @@
 
         <div class="agp-m-section-label">${escHtml(t('快捷功能', 'Quick Tools'))}</div>
         <div class="agp-m-chip-bar">
-          <button type="button" class="agp-chip" data-util="roll">🎲 ${escHtml(t('随机来一个', 'Roll'))}</button>
-          <button type="button" class="agp-chip" data-util="quota">💰 ${escHtml(t('查额度动画', 'Quota'))}</button>
-          <button type="button" class="agp-chip" data-util="dock">📌 ${escHtml(t('贴回输入框', 'Dock'))}</button>
-          <button type="button" class="agp-chip" data-util="rescan">🔄 ${escHtml(t('刷新新视频', 'Rescan'))}</button>
+          <button type="button" class="agp-chip" data-util="quota">${escHtml(t('查 Usage 状态', 'Usage Status'))}</button>
+          <button type="button" class="agp-chip" data-util="report">${escHtml(t('今日战报', 'Today Report'))}</button>
+          <button type="button" class="agp-chip" data-util="roll">${escHtml(t('随机动作', 'Roll'))}</button>
+          <button type="button" class="agp-chip" data-util="dock">${escHtml(t('贴回输入框', 'Dock'))}</button>
+          <button type="button" class="agp-chip" data-util="rescan">${escHtml(t('刷新素材', 'Rescan'))}</button>
         </div>
 
         <div class="agp-m-section-label">${escHtml(t('轻量倒计时待办（如：25m 喝水）', 'Quick Reminder Todo'))}</div>
@@ -3165,7 +3498,8 @@
         btn.addEventListener('click', () => {
           const u = btn.dataset.util;
           if (u === 'roll') triggerRandomAction(true);
-          else if (u === 'quota') checkQuota(true);
+          else if (u === 'quota') queryUsageStatus();
+          else if (u === 'report') queryDailyReport();
           else if (u === 'dock') dockToComposer(true);
           else if (u === 'rescan') scanAssets(true);
         });
@@ -3527,6 +3861,11 @@
 
     if (isNowActive) {
       wasDomGenerating = true;
+      clearPromptCacheAlarm();
+      if (usageIdleSyncTimer) {
+        clearTimeout(usageIdleSyncTimer);
+        usageIdleSyncTimer = null;
+      }
       if (workState !== nextState) {
         workState = nextState;
         sleeping = false;
@@ -3548,8 +3887,12 @@
       wasDomGenerating = false;
       workState = 'idle';
       setStatusPill('', false);
-      if (wasActive) playAction('happy', { durationMs: 2800 });
-      else syncVisualMedia();
+      if (wasActive) {
+        playAction('happy', { durationMs: 2800 });
+        scheduleIdleUsageSync();
+      } else {
+        syncVisualMedia();
+      }
     }
   }
 
@@ -3572,6 +3915,7 @@
         workState = 'idle';
         setStatusPill('', false);
         playAction('happy', { durationMs: 3200 });
+        scheduleIdleUsageSync();
       } else if (phase === 'error' || phase === 'abort') {
         relayStreamState = 'idle';
         relayStreamAt = 0;
@@ -3997,11 +4341,15 @@
     }, 360);
     cleanups.push(() => clearInterval(periodicTimer));
 
-    // 低频额度感知（每 5 分钟静默同步一次，仅在跌入低额度档位时自动提醒）
-    quotaPollTimer = setInterval(() => {
-      if (!disposed && prefs.autoReact && !prefs.dndMode) checkQuota(false);
-    }, 300000);
-    cleanups.push(() => clearInterval(quotaPollTimer));
+    // 60s 后台同步 Usage Monitor 遥测与主动提醒
+    usagePollTimer = setInterval(() => {
+      if (!disposed) runUsageBackgroundSync({ reason: 'poll' });
+    }, 60000);
+    cleanups.push(() => clearInterval(usagePollTimer));
+    const initialUsageTimer = setTimeout(() => {
+      if (!disposed) runUsageBackgroundSync({ reason: 'boot' });
+    }, 4500);
+    cleanups.push(() => clearTimeout(initialUsageTimer));
 
     // 异步恢复套件后端持久化的用户偏好（跨随机端口重启不丢失气泡/尺寸/位置设置）
     hydrateRemotePrefs();
@@ -4042,7 +4390,9 @@
     closeMenu,
     mountSettingsPanel,
     unmountSettingsPanel,
-    checkQuota,
+    queryUsageStatus,
+    queryDailyReport,
+    checkQuota: queryUsageStatus,
     rescanAssets: () => scanAssets(true),
     showBubble,
     getState: () => ({
@@ -4081,6 +4431,11 @@
     clearTimeout(bubbleTimer);
     clearTimeout(remotePrefsTimer);
     remotePrefsTimer = null;
+    clearTimeout(usageIdleSyncTimer);
+    usageIdleSyncTimer = null;
+    clearPromptCacheAlarm();
+    clearInterval(usagePollTimer);
+    usagePollTimer = null;
     while (cleanups.length) {
       try { cleanups.pop()?.(); } catch {}
     }
