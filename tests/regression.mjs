@@ -486,6 +486,217 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     }
   });
 
+  await test('core/usage-bridge.js 遥测归一化、告警去重、休息与晚报逻辑', () => {
+    const bridge = require('../core/usage-bridge.js');
+    const now = new Date(2026, 11, 26, 21, 5, 0).getTime();
+
+    // 1. resolvePromptCacheTtlSec 覆盖顺序与 0 / Other 禁用语义
+    assert.equal(bridge.resolvePromptCacheTtlSec({ modelFamily: 'Gemini' }, {}), 300);
+    assert.equal(bridge.resolvePromptCacheTtlSec({ modelFamily: 'Other' }, {}), 0);
+    assert.equal(
+      bridge.resolvePromptCacheTtlSec(
+        { modelFamily: 'Claude', modelGroupId: 'claude-sonnet-4-thinking', modelKey: 'claude-4' },
+        { promptCacheFamilyTtlSec: { Claude: 300 }, promptCacheModelTtlSec: { 'claude-sonnet-4': 600 } },
+      ),
+      600,
+    );
+    assert.equal(
+      bridge.resolvePromptCacheTtlSec(
+        { modelFamily: 'Gemini' },
+        { promptCacheFamilyTtlSec: { Gemini: 0 } },
+      ),
+      0,
+    );
+
+    // 2. normalizeTelemetrySnapshot: 多窗口 waiting 隔离 + includeSteps=0 异常合并
+    const mockBridgePayload = {
+      activeConversation: {
+        cascadeId: 'conv-a',
+        isRunning: false,
+        stepCount: 12,
+        context: { totalTokens: 128000, compactionLimitTokens: 200000, usedPct: 64.0, latestCacheHitPct: 91.5 },
+        latestCacheHitPct: 91.5,
+        promptCache: {
+          cascadeId: 'conv-a',
+          lastTouchMs: now - 255_000,
+          contextTokens: 128000,
+          contextPct: 64,
+          isMainRunning: false,
+          lastStepIsCompaction: false,
+          modelFamily: 'Gemini',
+        },
+      },
+      runningConversations: [
+        {
+          cascadeId: 'conv-other',
+          isMainRunning: true,
+          runningSubagentCount: 1,
+          mainActivity: { phase: 'waiting' },
+          subagents: [{ isRunning: true, liveActivity: { phase: 'waiting' } }],
+        },
+      ],
+      quotas: {
+        activePool: {
+          poolKey: 'Gemini',
+          poolLabel: 'Gemini',
+          has5h: true,
+          hasWeekly: true,
+          remainingPct: 85.2,
+          weeklyRemainingPct: 18.4,
+          resetTime: '2026-12-26T17:23:12Z',
+          weeklyResetTime: '2026-12-27T07:53:15Z',
+        },
+      },
+      settings: { promptCacheFamilyTtlSec: { Gemini: 300 } },
+      consumption: {
+        presets: {
+          today: {
+            account: { calls: 42, totalTokens: 15800000, costUsd: 4.25, savedCostUsd: 1.8, cacheHitPct: 88.2 },
+          },
+        },
+      },
+    };
+    const mockFallback = {
+      updatedAtMs: now - 10_000,
+      hasWaiting: true,
+      waitingCascadeIds: ['conv-other'],
+      activeConversation: {
+        cascadeId: 'conv-a',
+        stepCount: 12,
+        latestAnomaly: { primaryKind: 'rate_limit', count: 2, severity: 'warn', totalDelaySec: 15 },
+      },
+    };
+    const norm = bridge.normalizeTelemetrySnapshot(mockBridgePayload, mockFallback, now, 'conv-a');
+    assert.equal(norm.source, 'bridge');
+    assert.equal(norm.cascadeId, 'conv-a');
+    assert.equal(norm.context.totalTokens, 128000);
+    assert.equal(norm.context.limitTokens, 200000);
+    assert.equal(norm.context.usedPct, 64);
+    assert.equal(norm.context.cacheHitPct, 91.5);
+    assert.equal(norm.quota.poolKey, 'Gemini');
+    assert.equal(norm.quota.minRemainingPct, 18.4);
+    assert.equal(norm.waiting.hasWaiting, false, '其他窗口的 waiting 不得串扰当前窗口');
+    assert.equal(norm.anomaly.primaryKind, 'rate_limit');
+    assert.equal(norm.anomaly.stepCount, 12);
+    assert.equal(norm.promptCache.ttlSec, 300);
+    assert.equal(norm.promptCache.remainingSec, 45);
+    assert.equal(norm.today.calls, 42);
+
+    // 另一窗口 conv-other 作为目标时，hasWaiting 应为 true
+    const normOther = bridge.normalizeTelemetrySnapshot(mockBridgePayload, mockFallback, now, 'conv-other');
+    assert.equal(normOther.waiting.hasWaiting, true);
+
+    // 畸形输入、NaN、空对象、过期快照安全降级且不抛异常
+    const emptyNorm = bridge.normalizeTelemetrySnapshot({}, null, now, '');
+    assert.equal(emptyNorm.source, 'snapshot');
+    assert.equal(emptyNorm.context.usedPct, null);
+    assert.equal(emptyNorm.quota.minRemainingPct, null);
+    assert.equal(emptyNorm.waiting.hasWaiting, false);
+    const nanNorm = bridge.normalizeTelemetrySnapshot(
+      { activeConversation: { context: { totalTokens: NaN, limitTokens: NaN, usedPct: NaN } } },
+      { updatedAtMs: now - 900_000, hasWaiting: true, waitingCascadeIds: ['x'] },
+      now,
+      'x',
+    );
+    assert.equal(nanNorm.context.usedPct, null);
+    assert.equal(nanNorm.waiting.hasWaiting, false);
+
+    // 3. evaluateContextAlert: 79 无 -> 80 warn -> 85 不重 -> 90 critical -> 74 重置 -> 82 重触发 -> 换会话重置
+    const ctxState = {};
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 79, totalTokens: 79000 }, 'c1'), null);
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 80, totalTokens: 80000 }, 'c1')?.level, 'warn');
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 85, totalTokens: 85000 }, 'c1'), null);
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 90, totalTokens: 90000 }, 'c1')?.level, 'critical');
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 95, totalTokens: 95000 }, 'c1'), null);
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 74, totalTokens: 74000 }, 'c1'), null);
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 82, totalTokens: 82000 }, 'c1')?.level, 'warn');
+    assert.equal(bridge.evaluateContextAlert(ctxState, { usedPct: 81, totalTokens: 81000 }, 'c2')?.level, 'warn');
+
+    // 4. evaluateQuotaAlert: 取双窗小值、逐级升级、按 poolKey 独立去重、回升 > 25 重置
+    const qState = {};
+    const qLow = bridge.evaluateQuotaAlert(qState, { poolKey: 'Gemini', poolLabel: 'Gemini', remaining5hPct: 85, remainingWeeklyPct: 18, minRemainingPct: 18 });
+    assert.equal(qLow?.level, 'low');
+    assert.equal(qLow?.action, 'bal_frown');
+    assert.equal(bridge.evaluateQuotaAlert(qState, { poolKey: 'Gemini', poolLabel: 'Gemini', remaining5hPct: 80, remainingWeeklyPct: 15, minRemainingPct: 15 }), null);
+    const qEmpty = bridge.evaluateQuotaAlert(qState, { poolKey: 'Gemini', poolLabel: 'Gemini', remaining5hPct: 9, remainingWeeklyPct: 15, minRemainingPct: 9 });
+    assert.equal(qEmpty?.level, 'empty');
+    assert.equal(qEmpty?.action, 'bal_empty');
+    const qZero = bridge.evaluateQuotaAlert(qState, { poolKey: 'Gemini', poolLabel: 'Gemini', remaining5hPct: 0, remainingWeeklyPct: 15, minRemainingPct: 0 });
+    assert.equal(qZero?.level, 'zero');
+    assert.equal(qZero?.action, 'bal_zero');
+    // 另一个 pool 独立触发
+    const qClaude = bridge.evaluateQuotaAlert(qState, { poolKey: 'Claude', poolLabel: 'Claude', remaining5hPct: 19, remainingWeeklyPct: 80, minRemainingPct: 19 });
+    assert.equal(qClaude?.level, 'low');
+    // Gemini 回升至 26% 重置后可再次触发
+    assert.equal(bridge.evaluateQuotaAlert(qState, { poolKey: 'Gemini', poolLabel: 'Gemini', remaining5hPct: 26, remainingWeeklyPct: 30, minRemainingPct: 26 }), null);
+    assert.equal(bridge.evaluateQuotaAlert(qState, { poolKey: 'Gemini', poolLabel: 'Gemini', remaining5hPct: 18, remainingWeeklyPct: 30, minRemainingPct: 18 })?.level, 'low');
+
+    // 5. evaluatePromptCacheAlert & computePromptCacheAlarmDelayMs
+    const pcState = {};
+    assert.equal(bridge.evaluatePromptCacheAlert(pcState, { ttlSec: 0, remainingSec: 40, contextTokens: 150000, contextPct: 50, isMainRunning: false, lastStepIsCompaction: false, lastTouchMs: now - 1000, cycleKey: 'c1:1' }), null);
+    assert.equal(bridge.computePromptCacheAlarmDelayMs({ ttlSec: 0, lastTouchMs: now - 1000, contextTokens: 150000, contextPct: 50, isMainRunning: false, lastStepIsCompaction: false }, now), null);
+    const pcHit = bridge.evaluatePromptCacheAlert(pcState, norm.promptCache);
+    assert.equal(pcHit?.level, 'expiring');
+    assert.equal(bridge.evaluatePromptCacheAlert(pcState, norm.promptCache), null, '同一 cycleKey 不重复提醒');
+    const delayMs = bridge.computePromptCacheAlarmDelayMs(
+      { ttlSec: 300, lastTouchMs: now - 120_000, contextTokens: 120000, contextPct: 40, isMainRunning: false, lastStepIsCompaction: false },
+      now,
+    );
+    assert.equal(delayMs, 120_000);
+
+    // 6. advanceRestTracker: 活跃满 45m 后空闲触发；间隔 >= 10m 重置起点
+    const restState = {};
+    const t0 = 1_700_000_000_000;
+    for (let m = 0; m <= 46; m += 5) {
+      assert.equal(bridge.advanceRestTracker(restState, true, t0 + m * 60_000, 45), null);
+    }
+    const restEvt = bridge.advanceRestTracker(restState, false, t0 + 47 * 60_000, 45);
+    assert.equal(restEvt?.level, 'rest');
+    assert.equal(restState.streakStartMs, null);
+    // 间隔 >= 10m 重置起点
+    assert.equal(bridge.advanceRestTracker(restState, true, t0 + 50 * 60_000, 45), null);
+    assert.equal(bridge.advanceRestTracker(restState, true, t0 + 65 * 60_000, 45), null);
+    assert.equal(restState.streakStartMs, t0 + 65 * 60_000);
+
+    // 7. evaluateDailyReportTrigger: 20:59 不触发 -> 21:05 空闲触发一次 -> 同日不重 -> 次日 21:00 触发
+    const dailyState = {};
+    const dBefore = new Date(2026, 11, 26, 20, 59, 0).getTime();
+    const dReady = new Date(2026, 11, 26, 21, 5, 0).getTime();
+    const dNext = new Date(2026, 11, 27, 21, 1, 0).getTime();
+    assert.equal(bridge.evaluateDailyReportTrigger(dailyState, norm.today, false, dBefore, 21), null);
+    assert.equal(bridge.evaluateDailyReportTrigger(dailyState, norm.today, true, dReady, 21), null);
+    const rep1 = bridge.evaluateDailyReportTrigger(dailyState, norm.today, false, dReady, 21);
+    assert.equal(rep1?.level, 'daily_report');
+    assert.equal(bridge.evaluateDailyReportTrigger(dailyState, norm.today, false, dReady + 60_000, 21), null);
+    const rep2 = bridge.evaluateDailyReportTrigger(dailyState, norm.today, false, dNext, 21);
+    assert.equal(rep2?.level, 'daily_report');
+
+    // 8. pickUsageStatusAction 与文案格式化
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 92 }, quota: { minRemainingPct: 80 } }), 'work_error');
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 40 }, quota: { minRemainingPct: 0 } }), 'bal_zero');
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 40 }, quota: { minRemainingPct: 8 } }), 'bal_empty');
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 40 }, quota: { minRemainingPct: 18 } }), 'bal_frown');
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 40 }, quota: { minRemainingPct: 85 } }), 'bal_full');
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 40 }, quota: { minRemainingPct: 65 } }), 'bal_jingling');
+    assert.equal(bridge.pickUsageStatusAction({ context: { usedPct: 40 }, quota: { minRemainingPct: 45 } }), 'bal_normal');
+
+    assert.equal(bridge.formatCompactTokens(128400), '128.4K');
+    assert.equal(bridge.formatCompactTokens(15800000), '15.8M');
+
+    const statusText = bridge.formatStatusBubble(norm, true);
+    const reportText = bridge.formatDailyReportBubble(norm.today, true);
+    const emojiRe = /\p{Extended_Pictographic}/u;
+    assert.match(statusText, /64%/);
+    assert.match(statusText, /128\.0K/);
+    assert.match(statusText, /85%/);
+    assert.match(statusText, /18%/);
+    assert.ok(!emojiRe.test(statusText), `状态气泡不得包含 Emoji: ${statusText}`);
+    assert.match(reportText, /42/);
+    assert.match(reportText, /15\.8M/);
+    assert.match(reportText, /\$4\.25/);
+    assert.ok(!emojiRe.test(reportText), `战报气泡不得包含 Emoji: ${reportText}`);
+  });
+
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);
 }
 
