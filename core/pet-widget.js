@@ -2223,24 +2223,9 @@
         box-shadow: 0 0 0 1px var(--md-sys-color-primary);
         outline: none;
       }
-      .agp-todo-min {
+      .agp-todo-time {
         height: 32px;
-        gap: 3px;
-        padding: 0 5px 0 7px;
-      }
-      .agp-todo-min .agp-num-input {
-        width: 30px;
-      }
-      .agp-unit-select {
-        border: none;
-        background: transparent;
-        color: var(--md-sys-color-on-surface-variant);
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-        outline: none;
-        padding: 0 1px;
+        flex: none;
       }
       .agp-todo-list {
         display: flex;
@@ -3818,11 +3803,20 @@
     return norm;
   }
 
-  // 倒计时待办解析，支持显式秒/分/时输入与 30s / 25m / 1.5h 文本前缀
-  function parseTodoInput(raw, explicitAmount = null, explicitUnit = 'm') {
+  // 倒计时待办解析，支持 HH:MM:SS 时长输入与 30s / 25m / 1.5h 文本前缀
+  function parseDurationTimeString(timeStr) {
+    const m = String(timeStr || '').trim().match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (!m) return 0;
+    const h = Number(m[1]) || 0;
+    const min = Number(m[2]) || 0;
+    const sec = Number(m[3]) || 0;
+    const totalSec = h * 3600 + min * 60 + sec;
+    return totalSec > 0 ? Math.min(86400_000, totalSec * 1000) : 0;
+  }
+
+  function parseTodoInput(raw, explicitDurationTime = '') {
     const text = String(raw || '').trim();
-    const amtVal = Number(explicitAmount);
-    const hasExplicitAmt = explicitAmount !== null && explicitAmount !== '' && Number.isFinite(amtVal) && amtVal > 0;
+    const explicitMs = parseDurationTimeString(explicitDurationTime);
     let durationMs = null;
     let body = text;
 
@@ -3839,11 +3833,9 @@
         const rest = String(m[3] || m[4] || '').trim();
         body = rest || t(`倒计时 ${m[1]}${m[2]}`, `Timer ${m[1]}${m[2]}`);
       }
-    } else if (hasExplicitAmt) {
-      const unit = String(explicitUnit || 'm').toLowerCase();
-      const mult = unit === 's' ? 1000 : (unit === 'h' ? 3600_000 : 60_000);
-      durationMs = Math.min(86400_000, Math.round(amtVal * mult));
-      if (!body) body = t(`倒计时 ${amtVal}${unit}`, `Timer ${amtVal}${unit}`);
+    } else if (explicitMs > 0) {
+      durationMs = explicitMs;
+      if (!body) body = t(`倒计时 ${formatCountdownClock(explicitMs)}`, `Timer ${formatCountdownClock(explicitMs)}`);
     }
 
     if (!body) return null;
@@ -4131,24 +4123,17 @@
         <div class="agp-m-section-label">${escHtml(t('倒计时待办', 'Countdown Todos'))}</div>
         <form class="agp-todo-form" data-agp-form="todo">
           <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('输入待办，右侧设时长', 'Task name, optional duration'))}" />
-          <span class="agp-num-field agp-todo-min">
-            <input type="number" class="agp-num-input" data-agp-opt="todo-min" min="0" max="86400" step="any" placeholder="0" />
-            <select class="agp-unit-select" data-agp-opt="todo-unit" aria-label="${escHtml(t('时间单位', 'Time unit'))}">
-              <option value="s">s</option>
-              <option value="m" selected>m</option>
-              <option value="h">h</option>
-            </select>
-          </span>
+          <input type="time" step="1" class="agp-time-input agp-todo-time" data-agp-opt="todo-time" value="00:00:00" aria-label="${escHtml(t('倒计时时长', 'Countdown duration'))}" />
           <button type="submit" class="agp-try-btn">${escHtml(t('添加', 'Add'))}</button>
         </form>
         <div class="agp-m-chip-bar">
           ${[
-            ['', 'm', t('无定时', 'None')],
-            ['30', 's', '30s'],
-            ['15', 'm', '15m'],
-            ['25', 'm', '25m'],
-            ['1', 'h', '1h'],
-          ].map(([amt, unit, label]) => `<button type="button" class="agp-chip" data-todo-preset="${amt}" data-todo-unit="${unit}">${escHtml(label)}</button>`).join('')}
+            ['00:00:00', t('无定时', 'None')],
+            ['00:00:30', '30s'],
+            ['00:15:00', '15m'],
+            ['00:25:00', '25m'],
+            ['01:00:00', '1h'],
+          ].map(([timeVal, label]) => `<button type="button" class="agp-chip" data-todo-preset="${timeVal}">${escHtml(label)}</button>`).join('')}
         </div>
         ${todoRows ? `<div class="agp-todo-list">${todoRows}</div>` : ''}
       `;
@@ -4174,19 +4159,16 @@
       });
       body.querySelectorAll('[data-todo-preset]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const minInp = body.querySelector('[data-agp-opt="todo-min"]');
-          const unitSel = body.querySelector('[data-agp-opt="todo-unit"]');
-          if (minInp) minInp.value = btn.dataset.todoPreset || '';
-          if (unitSel && btn.dataset.todoUnit) unitSel.value = btn.dataset.todoUnit;
+          const timeInp = body.querySelector('[data-agp-opt="todo-time"]');
+          if (timeInp) timeInp.value = btn.dataset.todoPreset || '00:00:00';
           body.querySelector('[data-agp-opt="todo-input"]')?.focus();
         });
       });
       body.querySelector('[data-agp-form="todo"]')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const inp = body.querySelector('[data-agp-opt="todo-input"]');
-        const minInp = body.querySelector('[data-agp-opt="todo-min"]');
-        const unitSel = body.querySelector('[data-agp-opt="todo-unit"]');
-        const parsed = parseTodoInput(inp?.value || '', minInp?.value || null, unitSel?.value || 'm');
+        const timeInp = body.querySelector('[data-agp-opt="todo-time"]');
+        const parsed = parseTodoInput(inp?.value || '', timeInp?.value || '');
         if (!parsed) return;
         prefs.todos = [parsed, ...(prefs.todos || [])].slice(0, 10);
         savePrefs();

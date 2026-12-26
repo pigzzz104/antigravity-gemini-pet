@@ -779,8 +779,8 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('data-agp-num="randomInterval"'), '随机触发间隔应支持自定义数值');
     assert.ok(widgetSrc.includes("'120s'"), '随机触发间隔应包含 30/60/90/120s 预设');
     assert.ok(widgetSrc.includes('data-agp-opt="vol" min="0"'), '音效音量滑块最低值应为 0');
-    assert.ok(widgetSrc.includes('data-agp-opt="todo-min"'), '倒计时待办应提供独立时长输入框');
-    assert.ok(widgetSrc.includes('data-agp-opt="todo-unit"'), '倒计时待办应支持 s/m/h 单位切换');
+    assert.ok(widgetSrc.includes('data-agp-opt="todo-time"'), '倒计时待办应使用原生 HH:MM:SS 时间组件');
+    assert.ok(widgetSrc.includes('step="1"'), '倒计时时间组件应支持秒级步进');
     assert.ok(widgetSrc.includes('mediaSwapSeq'), '视频切换应使用递增序号隔离异步竞态');
     assert.ok(widgetSrc.includes('manualOverrideUntil'), '手动点播应避免被工作态刷新立即打断');
     assert.ok(widgetSrc.includes('data-todo-toggle'), '倒计时待办应支持暂停与继续控制');
