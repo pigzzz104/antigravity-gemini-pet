@@ -1782,13 +1782,13 @@
         outline-offset: 2px;
       }
 
-      /* MD3 Primary Tabs */
+      /* MD3 Tabs */
       .agp-m-tabs {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         background: var(--md-sys-color-surface-container);
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
-        padding: 0 6px;
+        padding: 0;
       }
       .agp-m-tab {
         position: relative;
@@ -1812,11 +1812,10 @@
       .agp-m-tab.active::after {
         content: "";
         position: absolute;
-        left: 16%;
-        right: 16%;
+        left: 0;
+        right: 0;
         bottom: 0;
         height: 2px;
-        border-radius: 2px 2px 0 0;
         background: var(--md-sys-color-primary);
       }
 
