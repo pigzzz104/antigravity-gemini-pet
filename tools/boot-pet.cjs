@@ -16,6 +16,7 @@ const { resolveNodeBin, resolveAppDataDir } = require('./agy-paths.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SERVER_SCRIPT = path.join(ROOT_DIR, 'core', 'pet-server.mjs');
+const BRIDGE_SCRIPT = path.join(ROOT_DIR, 'core', 'usage-bridge.js');
 const WIDGET_SCRIPT = path.join(ROOT_DIR, 'core', 'pet-widget.js');
 const DEFAULT_PORT = Number(process.env.AGY_PET_PORT || 19823);
 const DEFAULT_PORT_FILE = path.join(resolveAppDataDir(), 'DevToolsActivePort');
@@ -173,18 +174,23 @@ function openCdpSession(wsUrl, timeoutMs = 8000) {
   });
 }
 
-function buildInjectionExpression(widgetSource, assetPort) {
+function buildInjectionExpression(widgetSource, assetPort, bridgeSource = '') {
   const baseLine = assetPort === 19823
     ? `window.__agyPetAssetBase = window.__agyPetAssetBase || 'http://127.0.0.1:19823/api/suite/pet-assets';`
     : `window.__agyPetAssetBase = 'http://127.0.0.1:${assetPort}/api/suite/pet-assets';`;
-  return `(() => {\n  ${baseLine}\n  window.__agyGeminiPetStandalone = true;\n${widgetSource}\n  return { ok: true, version: '4.0.0' };\n})();`;
+  const bridgeChunk = bridgeSource ? `${bridgeSource}\n` : '';
+  return `(() => {\n  ${baseLine}\n  window.__agyGeminiPetStandalone = true;\n${bridgeChunk}${widgetSource}\n  return { ok: true, version: '4.0.0' };\n})();`;
 }
 
 async function injectPetIntoAntigravity(options = {}) {
-  const onlyIfMissing = options.onlyIfMissing !== false;
+  const forceReinject = !!options.forceReinject;
+  const onlyIfMissing = forceReinject ? false : options.onlyIfMissing !== false;
   const assetPort = Number(options.assetPort || DEFAULT_PORT);
-  const widgetPath = path.resolve(options.widgetPath || WIDGET_SCRIPT);
+  const runtimeRoot = path.resolve(options.runtimeRoot || ROOT_DIR);
+  const widgetPath = path.resolve(options.widgetPath || (options.runtimeRoot ? path.join(runtimeRoot, 'core', 'pet-widget.js') : WIDGET_SCRIPT));
+  const bridgePath = path.resolve(options.bridgePath || (options.runtimeRoot ? path.join(runtimeRoot, 'core', 'usage-bridge.js') : BRIDGE_SCRIPT));
   const widgetSource = fs.readFileSync(widgetPath, 'utf8');
+  const bridgeSource = fs.existsSync(bridgePath) ? fs.readFileSync(bridgePath, 'utf8') : '';
 
   const endpoint = await discoverCdp({
     ignoreCache: !!options.ignoreCache,
@@ -210,7 +216,12 @@ async function injectPetIntoAntigravity(options = {}) {
         continue;
       }
 
-      if (onlyIfMissing) {
+      if (forceReinject) {
+        await session.send('Runtime.evaluate', {
+          expression: '(() => { try { if (typeof window.__agyGeminiPetCleanup === "function") window.__agyGeminiPetCleanup(); } catch {} return true; })()',
+          returnByValue: true,
+        });
+      } else if (onlyIfMissing) {
         const check = await session.send('Runtime.evaluate', {
           expression: 'Boolean(document.getElementById("agy-gemini-pet-root") || typeof window.__agyGeminiPetCleanup === "function")',
           returnByValue: true,
@@ -222,7 +233,7 @@ async function injectPetIntoAntigravity(options = {}) {
       }
 
       const evalRes = await session.send('Runtime.evaluate', {
-        expression: buildInjectionExpression(widgetSource, assetPort),
+        expression: buildInjectionExpression(widgetSource, assetPort, bridgeSource),
         returnByValue: true,
       });
       if (evalRes?.exceptionDetails) {
@@ -251,6 +262,8 @@ async function bootPet(options = {}) {
   const intervalMs = Number(options.intervalMs || 250);
   const settleMs = Number(options.settleMs ?? 1800);
   const force = !!options.force;
+  const forceReinject = !!options.forceReinject || force;
+  const runtimeRoot = path.resolve(options.runtimeRoot || ROOT_DIR);
 
   let attached = false;
   let lastResult = null;
@@ -264,7 +277,9 @@ async function bootPet(options = {}) {
     const noScan = !portFileFresh && attempt % 12 !== 10;
     try {
       const res = await injectPetIntoAntigravity({
-        onlyIfMissing: !force,
+        onlyIfMissing: !forceReinject,
+        forceReinject,
+        runtimeRoot,
         ignoreCache: true,
         noScan,
         assetPort: serverInfo.port,
@@ -284,6 +299,7 @@ async function bootPet(options = {}) {
     try {
       lastResult = await injectPetIntoAntigravity({
         onlyIfMissing: true,
+        runtimeRoot,
         ignoreCache: true,
         assetPort: serverInfo.port,
       });
@@ -317,4 +333,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { ensurePetServer, injectPetIntoAntigravity, bootPet, probeHealth };
+module.exports = { ensurePetServer, injectPetIntoAntigravity, bootPet, probeHealth, buildInjectionExpression };

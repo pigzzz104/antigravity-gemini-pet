@@ -154,6 +154,7 @@ async function installPet(rawOptions = {}) {
         maxAttempts: 2,
         intervalMs: 250,
         settleMs: 0,
+        forceReinject: true,
       });
       liveAttached = !!boot.attached;
       if (liveAttached) {

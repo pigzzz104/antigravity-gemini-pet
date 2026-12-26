@@ -319,6 +319,7 @@ async function run() {
       assert.equal(r1.ok, true);
       assert.equal(r1.webmCount, 18);
       assert.ok(fs.existsSync(path.join(runtimeDir, 'core', 'pet-widget.js')));
+      assert.ok(fs.existsSync(path.join(runtimeDir, 'core', 'usage-bridge.js')));
       assert.ok(fs.existsSync(path.join(runtimeDir, 'core', 'pet-server.mjs')));
 
       // 模拟用户已安装自定义动画与偏好
@@ -695,6 +696,23 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.match(reportText, /15\.8M/);
     assert.match(reportText, /\$4\.25/);
     assert.ok(!emojiRe.test(reportText), `战报气泡不得包含 Emoji: ${reportText}`);
+  });
+
+  await test('boot-pet.cjs 双脚本串联注入表达式与 forceReinject 契约', () => {
+    const bootPetMod = require('../tools/boot-pet.cjs');
+    assert.equal(typeof bootPetMod.buildInjectionExpression, 'function', 'boot-pet.cjs 应导出 buildInjectionExpression');
+    const bridgeSrc = fs.readFileSync(path.join(ROOT, 'core', 'usage-bridge.js'), 'utf8');
+    const widgetSrc = fs.readFileSync(path.join(ROOT, 'core', 'pet-widget.js'), 'utf8');
+    const expr = bootPetMod.buildInjectionExpression(widgetSrc, 19823, bridgeSrc);
+    assert.ok(expr.includes('__agyUsageBridge'), '串联表达式应包含 usage-bridge.js');
+    assert.ok(expr.indexOf('__agyUsageBridge') < expr.indexOf('agy-gemini-pet-root'), 'usage-bridge.js 应位于 pet-widget.js 之前');
+    // 语法解析校验
+    new Function(expr);
+    // 验证 install-pet.cjs 调用 bootPet 时开启 forceReinject
+    const installSrc = fs.readFileSync(path.join(ROOT, 'tools', 'install-pet.cjs'), 'utf8');
+    assert.match(installSrc, /forceReinject:\s*true/);
+    const bootSrc = fs.readFileSync(path.join(ROOT, 'tools', 'boot-pet.cjs'), 'utf8');
+    assert.match(bootSrc, /__agyGeminiPetCleanup/);
   });
 
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);
