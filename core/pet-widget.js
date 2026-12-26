@@ -423,6 +423,7 @@
   let lastUsageSnapshot = null;
   let lastUsageCascadeId = '';
   let lastAnomalySig = '';
+  let usageWaitingActive = false;
   const usageContextAlertState = {};
   const usageQuotaAlertState = {};
   const usageCacheAlertState = {};
@@ -1600,7 +1601,7 @@
         box-sizing: content-box;
         padding: 8px 12px;
         border-radius: 12px;
-        background: color-mix(in oklab, var(--md-sys-color-surface-container-high) 94%, transparent);
+        background: color-mix(in oklab, var(--md-sys-color-surface-container-high) calc(var(--agp-bubble-alpha, 0.92) * 100%), transparent);
         color: var(--md-sys-color-on-surface);
         border: 1px solid var(--md-sys-color-outline-variant);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
@@ -1619,14 +1620,14 @@
         z-index: 7;
       }
       #agy-gemini-pet-root .agp-bubble.show {
-        opacity: var(--agp-bubble-alpha, 0.94);
+        opacity: 1;
         transform: translateX(-50%) translateY(0) scale(1);
       }
       #agy-gemini-pet-root .agp-bubble.force-show {
         display: block !important;
       }
       #agy-gemini-pet-root .agp-bubble.is-alert {
-        background: color-mix(in oklab, var(--md-sys-color-error-container) 94%, transparent);
+        background: color-mix(in oklab, var(--md-sys-color-error-container) calc(var(--agp-bubble-alpha, 0.92) * 100%), transparent);
         color: var(--md-sys-color-on-error-container);
         border-color: var(--md-sys-color-error);
       }
@@ -2303,8 +2304,9 @@
     return list[Math.floor(Math.random() * list.length)];
   }
 
-  function positionBubbleSafe() {
-    if (disposed || !bubbleEl || !rootEl || prefs.showBubbles === false) return;
+  function positionBubbleSafe(force = false) {
+    if (disposed || !bubbleEl || !rootEl) return;
+    if (prefs.showBubbles === false && !force && !bubbleEl.classList.contains('force-show')) return;
     const sz = prefs.sizePx;
     const cr = prefs.positionMode === 'composer' ? findComposerRect() : null;
     // 右边界严格收在聊天框右圆角之内与视口右沿之内，避免紧挨侧栏分隔线造成字符裁切
@@ -2314,7 +2316,7 @@
     const safeLeft = cr
       ? Math.max(10, cr.left + 4)
       : 10;
-    const bw = Math.min(252, Math.max(96, bubbleEl.offsetWidth || 184));
+    const bw = Math.min(256, Math.max(96, bubbleEl.offsetWidth || 184));
     const centerX = x + sz * 0.5;
     let shiftX = 0;
     if (centerX + bw * 0.5 > safeRight) {
@@ -2341,9 +2343,9 @@
     bubbleEl.textContent = text;
     bubbleEl.classList.toggle('is-alert', isAlert);
     bubbleEl.classList.toggle('force-show', force);
-    positionBubbleSafe();
     bubbleEl.classList.add('show');
-    requestAnimationFrame(() => positionBubbleSafe());
+    positionBubbleSafe(force);
+    requestAnimationFrame(() => positionBubbleSafe(force));
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => {
       if (bubbleEl) bubbleEl.classList.remove('show', 'force-show');
@@ -3283,8 +3285,11 @@
     let fallbackSnapshot = null;
     if (!bridgePayload || needAnomalyFallback) {
       const snapRes = await fetchJsonWithTimeout(getUsageSnapshotApiUrl(), {}, 2000);
-      if (snapRes && snapRes.available && snapRes.snapshot) {
-        fallbackSnapshot = snapRes.snapshot;
+      if (snapRes && snapRes.available && snapRes.snapshot && !snapRes.stale) {
+        const snapObj = snapRes.snapshot;
+        fallbackSnapshot = snapObj.updatedAtMs === undefined && Number.isFinite(snapRes.updatedAtMs)
+          ? { ...snapObj, updatedAtMs: snapRes.updatedAtMs }
+          : snapObj;
       }
     }
 
@@ -3314,6 +3319,7 @@
       cacheAlarmTimer = null;
       if (disposed || !prefs.usageSyncEnabled || !prefs.cacheAlertEnabled || prefs.dndMode) return;
       const fresh = await fetchUsageTelemetry({ includeToday: false, needAnomalyFallback: false });
+      if (disposed || !prefs.usageSyncEnabled || !prefs.cacheAlertEnabled || prefs.dndMode) return;
       if (!fresh || !fresh.promptCache) return;
       const evt = bridgeApi.evaluatePromptCacheAlert(usageCacheAlertState, fresh.promptCache);
       if (evt) dispatchUsageAlert(evt);
@@ -3451,6 +3457,10 @@
     }
 
     const now = Date.now();
+    try {
+      const storedDate = localStorage.getItem(DAILY_REPORT_STORAGE_KEY);
+      if (storedDate) usageDailyReportState.lastReportedDate = storedDate;
+    } catch {}
     const d = new Date(now);
     const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const targetHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Number(prefs.dailyReportHour) : 21;
@@ -3473,12 +3483,16 @@
 
     // 精确工作态同步，独立受 prefs.autoReact 控制
     if (prefs.autoReact) {
-      if (norm.waiting.hasWaiting && workState !== 'wait') {
+      const prevWaiting = usageWaitingActive;
+      usageWaitingActive = Boolean(norm.waiting.hasWaiting);
+      if (usageWaitingActive && workState !== 'wait') {
         workState = 'wait';
         sleeping = false;
         roamMode = 'idle';
         setStatusPill(t('待确认', 'Wait'), true);
         playAction('work_wait', { durationMs: 5200 });
+      } else if (prevWaiting && !usageWaitingActive && workState === 'wait') {
+        syncLiveWorkState();
       }
       if (norm.anomaly) {
         const sig = `${norm.cascadeId}:${norm.anomaly.stepCount}:${norm.anomaly.primaryKind}:${norm.anomaly.count}`;
@@ -3492,6 +3506,8 @@
           });
         }
       }
+    } else {
+      usageWaitingActive = false;
     }
 
     // 5 项主动提醒，受 usageSyncEnabled 与 dndMode 共同控制
@@ -3997,6 +4013,7 @@
     });
     body.querySelector('[data-agp-opt="react"]')?.addEventListener('change', (e) => {
       prefs.autoReact = !!e.target.checked;
+      if (!prefs.autoReact) usageWaitingActive = false;
       savePrefs();
     });
     body.querySelector('[data-agp-opt="dnd"]')?.addEventListener('change', (e) => {
@@ -4264,6 +4281,7 @@
         syncVisualMedia();
       }
     } else if (wasDomGenerating || workState !== 'idle') {
+      if (usageWaitingActive) return;
       const wasActive = workState !== 'idle';
       wasDomGenerating = false;
       workState = 'idle';
@@ -4837,6 +4855,7 @@
     clearPromptCacheAlarm();
     clearInterval(usagePollTimer);
     usagePollTimer = null;
+    usageWaitingActive = false;
     while (cleanups.length) {
       try { cleanups.pop()?.(); } catch {}
     }

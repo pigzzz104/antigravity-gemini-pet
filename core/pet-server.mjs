@@ -386,6 +386,10 @@ export function createPetServer(options = {}) {
 
     // 2b. 只读 usage-monitor 快照兜底接口
     if (pathname === '/api/usage-snapshot') {
+      if (origin === 'null') {
+        sendJson(403, { ok: false, error: 'Forbidden origin' });
+        return;
+      }
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         sendJson(405, { ok: false, error: 'Method not allowed' });
         return;

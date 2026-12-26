@@ -306,11 +306,16 @@ async function run() {
       const postRes = await rawRequest(port, '/api/usage-snapshot', { method: 'POST' });
       assert.equal(postRes.status, 405);
 
-      // 非本机 Origin 返回 403
+      // 非本机 Origin 与 Origin: null 返回 403
       const evilRes = await rawRequest(port, '/api/usage-snapshot', {
         headers: { Origin: 'https://evil.example' },
       });
       assert.equal(evilRes.status, 403);
+
+      const nullOriginRes = await rawRequest(port, '/api/usage-snapshot', {
+        headers: { Origin: 'null' },
+      });
+      assert.equal(nullOriginRes.status, 403);
     });
 
     await test('隔离目录 installPet / 增量升级 / uninstallPet / purge 全流程', async () => {
@@ -756,6 +761,94 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('联动与外观'), '应包含 Tab: 联动与外观');
     const emojiRe = /\p{Extended_Pictographic}/u;
     assert.ok(!emojiRe.test(widgetSrc), 'pet-widget.js 源码不应包含任何 Emoji 字符');
+  });
+
+  await test('评审修复边界回归测试：跨窗口隔离、快照过期、异常去重、休眠重置与未知家族 TTL', () => {
+    const bridge = require('../core/usage-bridge.js');
+    const now = new Date(2026, 11, 26, 21, 5, 0).getTime();
+
+    // 1. 缺失或 NaN updatedAtMs 的 fallbackSnapshot 必须视为无效，不误报 waiting
+    const missingTsNorm = bridge.normalizeTelemetrySnapshot(
+      null,
+      { hasWaiting: true, waitingCascadeIds: ['c1'], activeConversation: { cascadeId: 'c1', usedPct: 88 } },
+      now,
+      'c1',
+    );
+    assert.equal(missingTsNorm.waiting.hasWaiting, false);
+    assert.equal(missingTsNorm.context.usedPct, null);
+
+    // 2. targetCascadeId 为空时不得借用其他窗口 ac.cascadeId 判定 waiting
+    const emptyTargetNorm = bridge.normalizeTelemetrySnapshot(
+      {
+        activeConversation: { cascadeId: 'conv-other', isRunning: true, context: { usedPct: 85, totalTokens: 120000 } },
+        runningConversations: [{ cascadeId: 'conv-other', mainActivity: { phase: 'waiting' } }],
+      },
+      null,
+      now,
+      '',
+    );
+    assert.equal(emptyTargetNorm.waiting.hasWaiting, false);
+
+    // 3. targetCascadeId 与 ac.cascadeId 不一致时置空 context 与 promptCache，避免跨窗口告警
+    const mismatchNorm = bridge.normalizeTelemetrySnapshot(
+      {
+        activeConversation: {
+          cascadeId: 'conv-other',
+          context: { usedPct: 95, totalTokens: 190000 },
+          promptCache: { cascadeId: 'conv-other', lastTouchMs: now - 260_000, contextTokens: 190000, contextPct: 95, modelFamily: 'Gemini' },
+        },
+        quotas: { activePool: { poolKey: 'Gemini', poolLabel: 'Gemini', remainingPct: 72, weeklyRemainingPct: 65 } },
+      },
+      null,
+      now,
+      'conv-mine',
+    );
+    assert.equal(mismatchNorm.context.usedPct, null);
+    assert.equal(mismatchNorm.promptCache, null);
+    assert.equal(mismatchNorm.quota.minRemainingPct, 65);
+
+    // 4. fallbackAc.latestAnomaly 合并时应使用 fallbackAc.stepCount 而非主通道递增的 ac.stepCount
+    const anomNorm = bridge.normalizeTelemetrySnapshot(
+      { activeConversation: { cascadeId: 'c1', stepCount: 25 } },
+      {
+        updatedAtMs: now - 5_000,
+        activeConversation: {
+          cascadeId: 'c1',
+          stepCount: 18,
+          latestAnomaly: { primaryKind: 'rate_limit', count: 1, severity: 'warn', totalDelaySec: 5 },
+        },
+      },
+      now,
+      'c1',
+    );
+    assert.equal(anomNorm.anomaly?.stepCount, 18);
+
+    // 5. 未知模型家族默认关闭 Prompt Cache TTL
+    assert.equal(bridge.resolvePromptCacheTtlSec({ modelFamily: 'Llama' }, {}), 0);
+    assert.equal(bridge.resolvePromptCacheTtlSec({ modelFamily: 'DeepSeek' }, {}), 0);
+
+    // 6. advanceRestTracker 活跃 20m 后休眠 30m 回到空闲不得误报连续工作 50m
+    const sleepRest = {};
+    const s0 = 1_700_000_000_000;
+    bridge.advanceRestTracker(sleepRest, true, s0, 45);
+    bridge.advanceRestTracker(sleepRest, true, s0 + 20 * 60_000, 45);
+    assert.equal(bridge.advanceRestTracker(sleepRest, false, s0 + 50 * 60_000, 45), null);
+    assert.equal(sleepRest.streakStartMs, null);
+
+    // 7. pet-widget.js 前端修复契约校验
+    const widgetSrc = fs.readFileSync(path.join(ROOT, 'core', 'pet-widget.js'), 'utf8');
+    assert.ok(widgetSrc.includes('positionBubbleSafe(force'), 'positionBubbleSafe 应支持 force 参数');
+    assert.ok(widgetSrc.includes('usageWaitingActive'), '应维护 usageWaitingActive 防止子代理 waiting 被 DOM 空闲闪烁清零');
+    assert.ok(widgetSrc.includes('snapRes.stale'), 'fetchUsageTelemetry 应过滤过期快照');
+    assert.ok(widgetSrc.includes('calc(var(--agp-bubble-alpha'), 'bubbleOpacity 应仅作用于背景色而非整块文字 opacity');
+    assert.ok(
+      /const fresh = await fetchUsageTelemetry[\s\S]{0,240}prefs\.dndMode/.test(widgetSrc),
+      'cacheAlarmTimer 异步返回后应复核 dndMode 与开关状态',
+    );
+    assert.ok(
+      /runUsageBackgroundSync[\s\S]{0,1200}localStorage\.getItem\(DAILY_REPORT_STORAGE_KEY\)/.test(widgetSrc),
+      '每日战报评估前应重读 localStorage 防止多窗口重复播报',
+    );
   });
 
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);

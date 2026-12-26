@@ -33,8 +33,7 @@
     if (text.includes('gemini')) return 'Gemini';
     if (text.includes('claude')) return 'Claude';
     if (text.includes('openai') || text.includes('gpt')) return 'OpenAI';
-    if (text === 'other') return 'Other';
-    return String(raw).trim();
+    return 'Other';
   }
 
   function readOwnNonNegNumber(obj, key) {
@@ -83,7 +82,7 @@
   function isValidFallbackSnapshot(fallback, now) {
     if (!fallback || typeof fallback !== 'object' || Array.isArray(fallback)) return false;
     const updated = safeNum(fallback.updatedAtMs);
-    if (updated !== null && (now - updated) > SNAPSHOT_STALE_MS) return false;
+    if (updated === null || (now - updated) > SNAPSHOT_STALE_MS) return false;
     return true;
   }
 
@@ -157,35 +156,40 @@
       ? validFallback.activeConversation
       : null;
 
-    const cascadeId = String(ac.cascadeId || targetCascadeId || '').trim();
-    const normTarget = String(targetCascadeId || cascadeId || '').trim().toLowerCase();
+    const explicitTarget = String(targetCascadeId || '').trim().toLowerCase();
+    const acCascadeId = String(ac.cascadeId || '').trim().toLowerCase();
+    const acMismatch = Boolean(explicitTarget && acCascadeId && explicitTarget !== acCascadeId);
+    const cascadeId = acMismatch ? String(targetCascadeId || '').trim() : String(ac.cascadeId || targetCascadeId || '').trim();
 
     // Context 归一化
-    const rawCtx = ac.context && typeof ac.context === 'object' ? ac.context : {};
-    const totalTokens = safeNum(rawCtx.totalTokens) ?? safeNum(ac.latestPromptTokens);
-    const limitTokens = safeNum(rawCtx.compactionLimitTokens) ?? safeNum(rawCtx.limitTokens);
-    let usedPct = safeNum(rawCtx.usedPct) ?? safeNum(ac.usedPct);
-    if (usedPct === null && totalTokens !== null && limitTokens !== null && limitTokens > 0) {
-      usedPct = Math.min(100, Math.max(0, +((totalTokens / limitTokens) * 100).toFixed(1)));
-    }
-    const cacheHitPct =
-      safeNum(rawCtx.latestCacheHitPct) ??
-      safeNum(ac.latestCacheHitPct) ??
-      safeNum(ac.sessionCacheHitPct);
+    let context = { totalTokens: null, limitTokens: null, usedPct: null, cacheHitPct: null };
+    if (!acMismatch) {
+      const rawCtx = ac.context && typeof ac.context === 'object' ? ac.context : {};
+      const totalTokens = safeNum(rawCtx.totalTokens) ?? safeNum(ac.latestPromptTokens);
+      const limitTokens = safeNum(rawCtx.compactionLimitTokens) ?? safeNum(rawCtx.limitTokens);
+      let usedPct = safeNum(rawCtx.usedPct) ?? safeNum(ac.usedPct);
+      if (usedPct === null && totalTokens !== null && limitTokens !== null && limitTokens > 0) {
+        usedPct = Math.min(100, Math.max(0, +((totalTokens / limitTokens) * 100).toFixed(1)));
+      }
+      const cacheHitPct =
+        safeNum(rawCtx.latestCacheHitPct) ??
+        safeNum(ac.latestCacheHitPct) ??
+        safeNum(ac.sessionCacheHitPct);
 
-    const context = {
-      totalTokens: totalTokens !== null && totalTokens >= 0 ? Math.round(totalTokens) : null,
-      limitTokens: limitTokens !== null && limitTokens > 0 ? Math.round(limitTokens) : null,
-      usedPct: usedPct !== null ? Math.max(0, Math.min(100, usedPct)) : null,
-      cacheHitPct: cacheHitPct !== null ? Math.max(0, Math.min(100, cacheHitPct)) : null,
-    };
+      context = {
+        totalTokens: totalTokens !== null && totalTokens >= 0 ? Math.round(totalTokens) : null,
+        limitTokens: limitTokens !== null && limitTokens > 0 ? Math.round(limitTokens) : null,
+        usedPct: usedPct !== null ? Math.max(0, Math.min(100, usedPct)) : null,
+        cacheHitPct: cacheHitPct !== null ? Math.max(0, Math.min(100, cacheHitPct)) : null,
+      };
+    }
 
     // Quota 归一化
     const quota = normalizeQuota(primary.quotas || validFallback?.quotas || null);
 
     // Prompt Cache 归一化
     let promptCache = null;
-    if (ac.promptCache && typeof ac.promptCache === 'object') {
+    if (!acMismatch && ac.promptCache && typeof ac.promptCache === 'object') {
       const pc = ac.promptCache;
       const ttlSec = resolvePromptCacheTtlSec(pc, primary.settings || null);
       const lastTouchMs = safeNum(pc.lastTouchMs) ?? 0;
@@ -208,70 +212,75 @@
       };
     }
 
-    // Waiting 归一化，按当前窗口 targetCascadeId 隔离
+    // Waiting 归一化，严格按当前窗口 explicitTarget 隔离
     let hasWaiting = false;
     let runningSubCount = 0;
-    let isRunning = Boolean(ac.isRunning);
-    if (Array.isArray(primary.runningConversations)) {
-      const matched = normTarget
-        ? primary.runningConversations.find((item) => String(item?.cascadeId || '').toLowerCase() === normTarget)
-        : primary.runningConversations.find((item) => item?.isCurrentSelected);
-      if (matched) {
-        isRunning = isRunning || Boolean(matched.isRunning || matched.isMainRunning);
-        runningSubCount = Math.max(0, Math.round(safeNum(matched.runningSubagentCount) ?? 0));
-        const mainWait = matched.mainActivity?.phase === 'waiting' || matched.mainActivity?.waitingApproval === true;
-        const subWait = Array.isArray(matched.subagents) && matched.subagents.some(
-          (sub) => sub?.isRunning && (sub?.liveActivity?.phase === 'waiting' || sub?.liveActivity?.waitingApproval === true)
+    let isRunning = !acMismatch && Boolean(ac.isRunning);
+    if (explicitTarget) {
+      if (Array.isArray(primary.runningConversations)) {
+        const matched = primary.runningConversations.find(
+          (item) => String(item?.cascadeId || '').toLowerCase() === explicitTarget,
         );
-        hasWaiting = mainWait || subWait;
-      }
-      if (!hasWaiting && normTarget && String(ac.cascadeId || '').toLowerCase() === normTarget) {
-        if (ac.liveActivity?.phase === 'waiting' || ac.liveActivity?.waitingApproval === true || ac.promptCache?.waitingApproval === true) {
+        if (matched) {
+          isRunning = isRunning || Boolean(matched.isRunning || matched.isMainRunning);
+          runningSubCount = Math.max(0, Math.round(safeNum(matched.runningSubagentCount) ?? 0));
+          const mainWait = matched.mainActivity?.phase === 'waiting' || matched.mainActivity?.waitingApproval === true;
+          const subWait = Array.isArray(matched.subagents) && matched.subagents.some(
+            (sub) => sub?.isRunning && (sub?.liveActivity?.phase === 'waiting' || sub?.liveActivity?.waitingApproval === true),
+          );
+          hasWaiting = mainWait || subWait;
+        }
+        if (!hasWaiting && acCascadeId === explicitTarget) {
+          if (ac.liveActivity?.phase === 'waiting' || ac.liveActivity?.waitingApproval === true || ac.promptCache?.waitingApproval === true) {
+            hasWaiting = true;
+          }
+        }
+      } else if (validFallback) {
+        const waitIds = Array.isArray(validFallback.waitingCascadeIds)
+          ? validFallback.waitingCascadeIds.map((id) => String(id || '').toLowerCase())
+          : [];
+        if (waitIds.includes(explicitTarget)) {
           hasWaiting = true;
         }
+        if (fallbackAc && String(fallbackAc.cascadeId || '').toLowerCase() === explicitTarget) {
+          isRunning = Boolean(fallbackAc.isRunning);
+        }
+        runningSubCount = Math.max(0, Math.round(safeNum(validFallback.runningSubCount) ?? 0));
       }
-    } else if (validFallback) {
-      const waitIds = Array.isArray(validFallback.waitingCascadeIds)
-        ? validFallback.waitingCascadeIds.map((id) => String(id || '').toLowerCase())
-        : [];
-      if (normTarget && waitIds.includes(normTarget)) {
-        hasWaiting = true;
-      }
-      if (fallbackAc && normTarget && String(fallbackAc.cascadeId || '').toLowerCase() === normTarget) {
-        isRunning = Boolean(fallbackAc.isRunning);
-      }
-      runningSubCount = Math.max(0, Math.round(safeNum(validFallback.runningSubCount) ?? 0));
     }
 
-    // Anomaly 归一化，主通道省略 recentSteps 时从同会话 fallbackSnapshot 补充
+    // Anomaly 归一化，主通道省略 recentSteps 时使用 fallbackAc 自身的 stepCount
     let anomaly = null;
-    const stepAnomaly = Array.isArray(ac.recentSteps) && ac.recentSteps.length > 0
-      ? ac.recentSteps[0]?.anomaly
-      : null;
-    const stepCount = safeNum(ac.stepCount) ?? safeNum(fallbackAc?.stepCount) ?? 0;
-    if (stepAnomaly && safeNum(stepAnomaly.count) > 0) {
-      anomaly = {
-        stepCount: Math.max(0, Math.round(stepCount)),
-        count: Math.round(safeNum(stepAnomaly.count)),
-        primaryKind: String(stepAnomaly.primaryKind || 'error'),
-        severity: stepAnomaly.severity === 'danger' ? 'danger' : 'warn',
-        totalDelaySec: Math.max(0, safeNum(stepAnomaly.totalDelaySec) ?? 0),
-      };
-    } else if (
-      fallbackAc &&
-      fallbackAc.latestAnomaly &&
-      safeNum(fallbackAc.latestAnomaly.count) > 0 &&
-      cascadeId &&
-      String(fallbackAc.cascadeId || '').toLowerCase() === cascadeId.toLowerCase()
-    ) {
-      const fa = fallbackAc.latestAnomaly;
-      anomaly = {
-        stepCount: Math.max(0, Math.round(stepCount)),
-        count: Math.round(safeNum(fa.count)),
-        primaryKind: String(fa.primaryKind || 'error'),
-        severity: fa.severity === 'danger' ? 'danger' : 'warn',
-        totalDelaySec: Math.max(0, safeNum(fa.totalDelaySec) ?? 0),
-      };
+    if (!acMismatch) {
+      const stepAnomaly = Array.isArray(ac.recentSteps) && ac.recentSteps.length > 0
+        ? ac.recentSteps[0]?.anomaly
+        : null;
+      if (stepAnomaly && safeNum(stepAnomaly.count) > 0) {
+        const mainStepCount = safeNum(stepAnomaly.stepCount) ?? safeNum(ac.stepCount) ?? 0;
+        anomaly = {
+          stepCount: Math.max(0, Math.round(mainStepCount)),
+          count: Math.round(safeNum(stepAnomaly.count)),
+          primaryKind: String(stepAnomaly.primaryKind || 'error'),
+          severity: stepAnomaly.severity === 'danger' ? 'danger' : 'warn',
+          totalDelaySec: Math.max(0, safeNum(stepAnomaly.totalDelaySec) ?? 0),
+        };
+      } else if (
+        fallbackAc &&
+        fallbackAc.latestAnomaly &&
+        safeNum(fallbackAc.latestAnomaly.count) > 0 &&
+        cascadeId &&
+        String(fallbackAc.cascadeId || '').toLowerCase() === cascadeId.toLowerCase()
+      ) {
+        const fa = fallbackAc.latestAnomaly;
+        const fallbackStepCount = safeNum(fa.stepCount) ?? safeNum(fallbackAc.stepCount) ?? 0;
+        anomaly = {
+          stepCount: Math.max(0, Math.round(fallbackStepCount)),
+          count: Math.round(safeNum(fa.count)),
+          primaryKind: String(fa.primaryKind || 'error'),
+          severity: fa.severity === 'danger' ? 'danger' : 'warn',
+          totalDelaySec: Math.max(0, safeNum(fa.totalDelaySec) ?? 0),
+        };
+      }
     }
 
     return {
@@ -398,6 +407,10 @@
     }
 
     if (!state.streakStartMs) return null;
+    if (state.lastActiveAtMs && (now - state.lastActiveAtMs) >= REST_RESET_GAP_MS) {
+      state.streakStartMs = null;
+      return null;
+    }
     const elapsedMs = now - state.streakStartMs;
     if (elapsedMs >= thresholdMs) {
       const workedMin = Math.max(mins, Math.round(elapsedMs / 60_000));
@@ -407,9 +420,6 @@
         action: 'click_wave',
         minutes: workedMin,
       };
-    }
-    if (state.lastActiveAtMs && (now - state.lastActiveAtMs) >= REST_RESET_GAP_MS) {
-      state.streakStartMs = null;
     }
     return null;
   }
