@@ -165,6 +165,13 @@ export function sanitizePetPrefs(input) {
         text,
         done: !!item.done,
         dueAt: item.dueAt !== null && item.dueAt !== undefined && Number.isFinite(Number(item.dueAt)) ? Number(item.dueAt) : null,
+        durationMs: item.durationMs !== null && item.durationMs !== undefined && Number.isFinite(Number(item.durationMs)) && Number(item.durationMs) > 0
+          ? Math.min(86400_000, Math.round(Number(item.durationMs)))
+          : null,
+        pausedRemainingMs: item.pausedRemainingMs !== null && item.pausedRemainingMs !== undefined && Number.isFinite(Number(item.pausedRemainingMs)) && Number(item.pausedRemainingMs) > 0
+          ? Math.min(86400_000, Math.round(Number(item.pausedRemainingMs)))
+          : null,
+        notified: !!item.notified,
       };
     }).filter(Boolean);
   }

@@ -496,6 +496,8 @@
     close: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     heart: '<svg class="agp-ico agp-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.9 13.5a4.6 4.6 0 0 1 6.5-6.5L12 7.6l.6-.6a4.6 4.6 0 0 1 6.5 6.5Z"/></svg>',
     play: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>',
+    pause: '<svg class="agp-ico agp-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>',
+    check: '<svg class="agp-ico agp-ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>',
     pulse: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
     chart: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>',
     shuffle: '<svg class="agp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
@@ -1773,8 +1775,7 @@
       .agp-chip:focus-visible,
       .agp-seg-btn:focus-visible,
       .agp-action-btn:focus-visible,
-      .agp-try-btn:focus-visible,
-      .agp-todo-input:focus-visible {
+      .agp-try-btn:focus-visible {
         outline: 2px solid var(--md-sys-color-primary);
         outline-offset: 2px;
       }
@@ -1862,7 +1863,7 @@
       }
       .agp-num-field:focus-within {
         border-color: var(--md-sys-color-primary);
-        outline: 1px solid var(--md-sys-color-primary);
+        box-shadow: 0 0 0 1px var(--md-sys-color-primary);
       }
       .agp-num-input {
         width: 34px;
@@ -1906,7 +1907,8 @@
       }
       .agp-time-input:focus-visible {
         border-color: var(--md-sys-color-primary);
-        outline: 1px solid var(--md-sys-color-primary);
+        box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+        outline: none;
       }
       .agp-m-divider {
         height: 1px;
@@ -2198,6 +2200,7 @@
       }
       .agp-todo-form {
         display: flex;
+        align-items: center;
         gap: 6px;
       }
       .agp-todo-input {
@@ -2211,27 +2214,88 @@
         color: var(--md-sys-color-on-surface);
         font-size: 12.5px;
         outline: none;
+        transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-todo-input:focus {
+        border-color: var(--md-sys-color-primary);
+        box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+        outline: none;
+      }
+      .agp-todo-min {
+        height: 32px;
+      }
+      .agp-todo-min .agp-num-input {
+        width: 28px;
       }
       .agp-todo-list {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
       }
       .agp-todo-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 6px 10px;
-        border-radius: 8px;
+        padding: 6px 8px 6px 10px;
+        border-radius: 10px;
         background: var(--md-sys-color-surface-container);
         border: 1px solid var(--md-sys-color-outline-variant);
         font-size: 12.5px;
         font-variant-numeric: tabular-nums;
-        cursor: pointer;
-        transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
       }
-      .agp-todo-item:hover { text-decoration: line-through; opacity: 0.72; }
+      .agp-todo-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .agp-todo-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--md-sys-color-on-surface);
+      }
+      .agp-todo-rem {
+        flex: none;
+        font-size: 11px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--md-sys-color-primary);
+      }
+      .agp-todo-rem.is-due {
+        color: var(--md-sys-color-error);
+      }
+      .agp-todo-rem.is-paused {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .agp-todo-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+      }
+      .agp-todo-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        cursor: pointer;
+        transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-todo-icon-btn:hover {
+        background: color-mix(in oklab, var(--md-sys-color-on-surface) 8%, transparent);
+        color: var(--md-sys-color-on-surface);
+      }
 
       @media (prefers-reduced-motion: reduce) {
         #agy-gemini-pet-root .agp-slot,
@@ -3710,38 +3774,88 @@
     return norm;
   }
 
-  // 轻量待办解析（复刻 antigravity-pet 的 "25m 喝水" 倒计时提醒）
-  function parseTodoInput(raw) {
+  // 倒计时待办解析，支持显式分钟输入与 30s / 25m / 1.5h 文本前缀
+  function parseTodoInput(raw, explicitMinutes = null) {
     const text = String(raw || '').trim();
-    if (!text) return null;
-    const m = text.match(/^(\d+(?:\.\d+)?)\s*(m|min|分钟|h|hr|小时)\s+(.+)$/i);
-    let dueAt = null;
+    const minVal = Number(explicitMinutes);
+    const hasExplicitMin = explicitMinutes !== null && explicitMinutes !== '' && Number.isFinite(minVal) && minVal > 0;
+    let durationMs = null;
     let body = text;
+
+    const m = text.match(/^(\d+(?:\.\d+)?)\s*(s|sec|秒|m|min|分钟|h|hr|小时)(?:\s+(.*)|([^\d\s].*))?$/i);
     if (m) {
       const val = Number(m[1]);
       const unit = m[2].toLowerCase();
-      const ms = unit.startsWith('h') || unit.includes('小') ? val * 3600000 : val * 60000;
+      const mult = (unit === 's' || unit === 'sec' || unit === '秒')
+        ? 1000
+        : (unit.startsWith('h') || unit.includes('小') ? 3600_000 : 60_000);
+      const ms = Math.round(val * mult);
       if (Number.isFinite(ms) && ms > 0) {
-        dueAt = Date.now() + ms;
-        body = m[3].trim();
+        durationMs = Math.min(86400_000, ms);
+        const rest = String(m[3] || m[4] || '').trim();
+        body = rest || t(`倒计时 ${m[1]}${m[2]}`, `Timer ${m[1]}${m[2]}`);
       }
+    } else if (hasExplicitMin) {
+      durationMs = Math.min(86400_000, Math.round(minVal * 60_000));
+      if (!body) body = t(`倒计时 ${minVal}m`, `Timer ${minVal}m`);
     }
-    return { id: `td_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text: body.slice(0, 60), dueAt, notified: false };
+
+    if (!body) return null;
+    const dueAt = durationMs ? Date.now() + durationMs : null;
+    return {
+      id: `td_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      text: body.slice(0, 60),
+      dueAt,
+      durationMs,
+      pausedRemainingMs: null,
+      notified: false,
+    };
   }
 
-  function formatTodoRemaining(dueAt) {
-    if (!dueAt) return '';
-    const diffMin = Math.ceil((dueAt - Date.now()) / 60000);
-    if (diffMin <= 0) return t('到期!', 'Due!');
-    if (diffMin < 60) return `${diffMin}m`;
-    return `${(diffMin / 60).toFixed(1)}h`;
+  function formatCountdownClock(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function formatTodoRemaining(item) {
+    if (!item || typeof item !== 'object') return { text: '', state: '' };
+    if (Number.isFinite(item.pausedRemainingMs) && item.pausedRemainingMs > 0) {
+      return {
+        text: `${t('已暂停', 'Paused')} ${formatCountdownClock(item.pausedRemainingMs)}`,
+        state: 'paused',
+      };
+    }
+    if (!item.dueAt) return { text: '', state: '' };
+    const diffMs = item.dueAt - Date.now();
+    if (diffMs <= 0) return { text: t('已到期', 'Due'), state: 'due' };
+    return { text: formatCountdownClock(diffMs), state: 'running' };
+  }
+
+  function syncVisibleTodoCountdowns() {
+    const containers = [menuOpen ? menuEl : null, embeddedHostEl?.isConnected ? embeddedHostEl : null].filter(Boolean);
+    if (!containers.length) return;
+    for (const root of containers) {
+      root.querySelectorAll('[data-todo-rem]').forEach((el) => {
+        const id = el.dataset.todoRem;
+        const item = (prefs.todos || []).find((x) => x.id === id);
+        if (!item) return;
+        const info = formatTodoRemaining(item);
+        if (el.textContent !== info.text) el.textContent = info.text;
+        el.classList.toggle('is-due', info.state === 'due');
+        el.classList.toggle('is-paused', info.state === 'paused');
+      });
+    }
   }
 
   function checkTodosDue() {
     const now = Date.now();
     let dirty = false;
     for (const item of prefs.todos || []) {
-      if (item.dueAt && item.dueAt <= now && !item.notified) {
+      if (item.dueAt && !item.pausedRemainingMs && item.dueAt <= now && !item.notified) {
         item.notified = true;
         dirty = true;
         playAction('wait', {
@@ -3754,6 +3868,8 @@
     if (dirty) {
       savePrefs();
       refreshAllControlPanels();
+    } else {
+      syncVisibleTodoCountdowns();
     }
   }
 
@@ -3929,11 +4045,26 @@
         return `<button type="button" class="agp-action-btn" data-play-id="${id}"><span class="agp-action-btn-label">${escHtml(isZh() ? a.zh : a.en)}</span></button>`;
       }).join('');
 
-      const todoRows = (prefs.todos || []).map((item) => `
-        <div class="agp-todo-item" data-todo-del="${escHtml(item.id)}">
-          <span>${escHtml(item.text)}</span>
-          <span>${escHtml(formatTodoRemaining(item.dueAt))}</span>
-        </div>`).join('');
+      const todoRows = (prefs.todos || []).map((item) => {
+        const rem = formatTodoRemaining(item);
+        const isTimed = Boolean(item.dueAt || item.durationMs || item.pausedRemainingMs);
+        const isPaused = Number.isFinite(item.pausedRemainingMs) && item.pausedRemainingMs > 0;
+        const timerBtns = isTimed
+          ? `<button type="button" class="agp-todo-icon-btn" data-todo-toggle="${escHtml(item.id)}" aria-label="${escHtml(isPaused ? t('继续', 'Resume') : t('暂停', 'Pause'))}">${isPaused ? UI_ICONS.play : UI_ICONS.pause}</button>` +
+            `<button type="button" class="agp-todo-icon-btn" data-todo-reset="${escHtml(item.id)}" aria-label="${escHtml(t('重置', 'Reset'))}">${UI_ICONS.refresh}</button>`
+          : '';
+        return `
+          <div class="agp-todo-item">
+            <div class="agp-todo-main">
+              <span class="agp-todo-text" title="${escHtml(item.text)}">${escHtml(item.text)}</span>
+              ${rem.text ? `<span class="agp-todo-rem ${rem.state === 'due' ? 'is-due' : ''} ${rem.state === 'paused' ? 'is-paused' : ''}" data-todo-rem="${escHtml(item.id)}">${escHtml(rem.text)}</span>` : ''}
+            </div>
+            <div class="agp-todo-actions">
+              ${timerBtns}
+              <button type="button" class="agp-todo-icon-btn" data-todo-del="${escHtml(item.id)}" aria-label="${escHtml(t('完成', 'Done'))}">${UI_ICONS.check}</button>
+            </div>
+          </div>`;
+      }).join('');
 
       body.innerHTML = `
         <div class="agp-m-section-label">${escHtml(t('快捷操作', 'Quick Actions'))}</div>
@@ -3953,9 +4084,21 @@
         <div class="agp-m-divider"></div>
         <div class="agp-m-section-label">${escHtml(t('倒计时待办', 'Countdown Todos'))}</div>
         <form class="agp-todo-form" data-agp-form="todo">
-          <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('25m 喝水 或 直接输入待办', '25m Stretch or task'))}" />
+          <input type="text" class="agp-todo-input" data-agp-opt="todo-input" placeholder="${escHtml(t('输入待办，右侧设分钟', 'Task name, optional minutes'))}" />
+          <span class="agp-num-field agp-todo-min">
+            <input type="number" class="agp-num-input" data-agp-opt="todo-min" min="0" max="1440" placeholder="0" />
+            <span class="agp-num-unit">m</span>
+          </span>
           <button type="submit" class="agp-try-btn">${escHtml(t('添加', 'Add'))}</button>
         </form>
+        <div class="agp-m-chip-bar">
+          ${[
+            ['', t('无定时', 'None')],
+            ['15', '15m'],
+            ['25', '25m'],
+            ['45', '45m'],
+          ].map(([mVal, label]) => `<button type="button" class="agp-chip" data-todo-preset="${mVal}">${escHtml(label)}</button>`).join('')}
+        </div>
         ${todoRows ? `<div class="agp-todo-list">${todoRows}</div>` : ''}
       `;
 
@@ -3978,16 +4121,61 @@
           else if (u === 'rescan') scanAssets(true);
         });
       });
+      body.querySelectorAll('[data-todo-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const minInp = body.querySelector('[data-agp-opt="todo-min"]');
+          if (minInp) minInp.value = btn.dataset.todoPreset || '';
+          body.querySelector('[data-agp-opt="todo-input"]')?.focus();
+        });
+      });
       body.querySelector('[data-agp-form="todo"]')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const inp = body.querySelector('[data-agp-opt="todo-input"]');
-        const parsed = parseTodoInput(inp?.value || '');
+        const minInp = body.querySelector('[data-agp-opt="todo-min"]');
+        const parsed = parseTodoInput(inp?.value || '', minInp?.value || null);
         if (!parsed) return;
         prefs.todos = [parsed, ...(prefs.todos || [])].slice(0, 10);
         savePrefs();
-        showBubble(t(`已添加待办：${parsed.text}`, `Saved todo: ${parsed.text}`), 3400);
+        const hint = parsed.dueAt
+          ? t(`已开始倒计时：${parsed.text}（${formatCountdownClock(parsed.durationMs)}）`, `Timer started: ${parsed.text}`)
+          : t(`已添加待办：${parsed.text}`, `Saved todo: ${parsed.text}`);
+        showBubble(hint, 3400);
         playSound('nya');
         rerender();
+      });
+      body.querySelectorAll('[data-todo-toggle]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.todoToggle;
+          const item = (prefs.todos || []).find((x) => x.id === id);
+          if (!item) return;
+          if (Number.isFinite(item.pausedRemainingMs) && item.pausedRemainingMs > 0) {
+            item.dueAt = Date.now() + item.pausedRemainingMs;
+            item.pausedRemainingMs = null;
+            item.notified = false;
+          } else if (item.dueAt) {
+            const rem = item.dueAt - Date.now();
+            if (rem > 0) {
+              item.pausedRemainingMs = rem;
+              item.dueAt = null;
+            }
+          }
+          savePrefs();
+          rerender();
+        });
+      });
+      body.querySelectorAll('[data-todo-reset]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.todoReset;
+          const item = (prefs.todos || []).find((x) => x.id === id);
+          if (!item) return;
+          const dur = Number.isFinite(item.durationMs) && item.durationMs > 0 ? item.durationMs : 25 * 60_000;
+          item.durationMs = dur;
+          item.dueAt = Date.now() + dur;
+          item.pausedRemainingMs = null;
+          item.notified = false;
+          savePrefs();
+          rerender();
+        });
       });
       body.querySelectorAll('[data-todo-del]').forEach((el) => {
         el.addEventListener('click', () => {
