@@ -3381,15 +3381,40 @@
     });
   }
 
+  const FESTIVAL_ACTIONS = Object.freeze({
+    none: ['act_curtsy', 'act_outfit_try', 'click_wave'],
+    spring: ['sea_lion_dance', 'sea_hongbao', 'sea_fu', 'sea_niangao', 'sea_dumpling', 'sea_tangyuan', 'fireworks'],
+    christmas: ['sea_christmas', 'sea_snowman', 'play_gift'],
+    midautumn: ['sea_mooncake', 'sea_sky_lantern', 'sea_river_lantern'],
+    halloween: ['sea_pumpkin', 'sea_ghost'],
+    dragonboat: ['sea_zongzi', 'sea_river_lantern'],
+    valentine: ['sea_qixi', 'sea_sky_lantern', 'play_gemini_stars'],
+    birthday: ['play_gift', 'eat_noodles', 'fireworks'],
+    latenight: ['act_yawn', 'act_doze_wake', 'act_nap'],
+  });
+
+  function getFestivalActionIds(fid) {
+    const list = FESTIVAL_ACTIONS[fid] || [];
+    return list.filter((id) => ACTIONS[id] && (!assetsReady || hasActionWebm(id)));
+  }
+
+  let festivalActionCursor = 0;
+
   function triggerRandomAction(force = false) {
     const pool = getEnabledRandomActions();
     if (!pool.length) {
-      if (force) showBubble(t('请先在随机动作池里勾选至少 1 个动作喵~', 'Select at least one action in the Random Pool first~'), 3000);
+      if (force) showBubble(t('请先在随机动作池里勾选至少 1 个动作', 'Select at least one action in the Random Pool first'), 3000);
       return null;
     }
+    const fid = getActiveFestivalId();
+    const festPool = fid && fid !== 'none'
+      ? getFestivalActionIds(fid).filter((id) => pool.includes(id))
+      : [];
+    const preferFest = festPool.length > 0 && Math.random() < 0.5;
+    const sourcePool = preferFest ? festPool : pool;
     // 防连续重复：优先避开最近播放过的 10 个动作
-    const fresh = pool.filter((id) => !recentRandomIds.includes(id));
-    const candidates = fresh.length ? fresh : pool;
+    const fresh = sourcePool.filter((id) => !recentRandomIds.includes(id));
+    const candidates = fresh.length ? fresh : sourcePool;
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
     recentRandomIds.push(picked);
     if (recentRandomIds.length > Math.min(10, Math.max(1, pool.length - 1))) recentRandomIds.shift();
@@ -3405,7 +3430,15 @@
     }
     if (announce) {
       const f = FESTIVALS[fid] || FESTIVALS.none;
-      showBubble(isZh() ? f.greetingZh : f.greetingEn, 4200);
+      const greeting = isZh() ? f.greetingZh : f.greetingEn;
+      const festClips = getFestivalActionIds(fid);
+      if (festClips.length > 0) {
+        const chosen = festClips[festivalActionCursor % festClips.length];
+        festivalActionCursor += 1;
+        playAction(chosen, { manual: true, bubbleText: greeting, durationMs: 7900 });
+      } else {
+        showBubble(greeting, 4200);
+      }
       spawnParticles(['+', '*'], 5);
     }
   }
