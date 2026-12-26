@@ -30,6 +30,23 @@
 > 💡 **This is the official standalone repository for the Gemini-chan Desktop Pet module from [antigravity-enhancement-suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite).**  
 > Use this repo if you only want the desktop companion. If you also want the **Claude Light/Dark theme, 3,059-entry Chinese localization, multi-account hot-switching, custom API proxy, and exact Token telemetry**, check out the full 19-module suite (both share the same local API and safely coexist).
 
+## About This Fork
+
+This repository is a customized fork of [Chenxuan-Xie/antigravity-gemini-pet](https://github.com/Chenxuan-Xie/antigravity-gemini-pet), preserving the zero-dependency and zero `app.asar` patch architecture with the following additions:
+
+- **Usage Monitor Dual-Channel Integration**: Dynamically connects to `window.__AGUsageMonitorBridge` for `/api/telemetry` with a loopback-protected read-only `/api/usage-snapshot` fallback. Keeps the pet free of persistent numeric meters while offering on-demand `Usage Status` and `Today Report` queries, plus 5 configurable proactive alerts with custom thresholds and timing: context window warning, low quota alert, Prompt Cache expiry reminder, continuous work break reminder, and minute-precision daily report, alongside window-scoped `waiting` and anomaly state sync.
+- **Material Design 3 UI & Host Theme Sync**: Standardizes the context menu, embedded settings panel, bubbles, and status pills on Material Design 3 without emojis or decorative gradients, retaining an MD3 affinity badge and monochrome inline SVG icons. Derives surface and accent tokens from host CSS variables via `color-mix(in oklab, ...)` to follow active Antigravity themes automatically.
+- **Interactive Countdown Todos & Reliable Playback**: Provides a native `HH:MM:SS` duration picker, quick presets, live countdown readouts, and pause, resume, reset, and complete controls. Guards WebM playback swaps with monotonic sequencing, supports `0%` to `100%` sound volume, and hot-reinjects directly into running Antigravity windows during `bash ./install.sh`.
+
+Install this fork locally:
+
+```bash
+git clone https://github.com/pigzzz104/antigravity-gemini-pet.git
+cd antigravity-gemini-pet
+bash ./install.sh
+bash ./install-full-pack.sh --runtime ~/.gemini/antigravity-gemini-pet
+```
+
 ---
 
 ## ✨ Highlights

@@ -30,6 +30,23 @@
 > 💡 **这是 [antigravity-enhancement-suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite) 中「Gemini 娘桌面伴侣」模块的官方独立仓库。**  
 > 如果你**只想轻量安装桌面宠物**，直接用本仓库即可；如果你还需要 **Claude 双色皮肤、3,059 词条中文汉化、多账号热切、第三方 API 中转、精确 Token 统计** 等 19 项完整功能，欢迎前往主套件仓库（两者端口完全兼容，自动安全共存）。
 
+## 本 Fork 定制说明
+
+本仓库基于 [Chenxuan-Xie/antigravity-gemini-pet](https://github.com/Chenxuan-Xie/antigravity-gemini-pet) 二次开发，延续零第三方依赖与零改写 `app.asar` 架构，重点提供以下能力：
+
+- **Usage Monitor 双通道联动**：同窗口动态读取 `window.__AGUsageMonitorBridge` 调用 `/api/telemetry`，桥接不可用时降级读取本地只读接口 `/api/usage-snapshot`。桌宠界面不常驻数字仪表盘，在右键快捷操作提供 `查 Usage 状态` 与 `今日战报` 按需查询，并支持 5 项可控的主动提醒：上下文快满提醒、额度偏低提醒、Prompt Cache 临期提醒、连续工作休息提醒与每日分钟级晚间战报，全部支持自定义阈值或时间，同时按窗口会话隔离 `waiting` 审批与异常状态。
+- **Material Design 3 界面与宿主皮肤配色同步**：右键面板、嵌入式设置面板、对话气泡与状态徽章统一采用 Material Design 3 设计规范，移除界面与文案中的 Emoji 与紫光渐变装饰，保留 MD3 风格好感度计数与单色线性 SVG 图标；开启主题同步后经由 `color-mix(in oklab, ...)` 自动读取并派生宿主主题配色，实时跟随皮肤切换。
+- **可视化倒计时待办与流畅点播**：倒计时待办支持原生 `HH:MM:SS` 时长选择器、快捷预设与文本前缀输入，提供实时倒数读数以及暂停、继续、重置、完成操作；动画播放采用递增序号隔离视频加载竞态，音效音量支持 `0%` 至 `100%` 调节，本地运行 `bash ./install.sh` 升级时自动清理旧实例并热重载到当前 Antigravity 窗口。
+
+本地安装本 Fork：
+
+```bash
+git clone https://github.com/pigzzz104/antigravity-gemini-pet.git
+cd antigravity-gemini-pet
+bash ./install.sh
+bash ./install-full-pack.sh --runtime ~/.gemini/antigravity-gemini-pet
+```
+
 ---
 
 ## ✨ 核心亮点
