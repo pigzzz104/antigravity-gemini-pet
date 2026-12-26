@@ -253,12 +253,14 @@ async function run() {
       const nonNumeric = sanitizePetPrefs({
         restIntervalMin: 'abc',
         dailyReportHour: null,
+        dailyReportMinute: 88,
         themeSyncEnabled: 1,
         contextAlertWarnPct: 120,
         quotaAlertLowPct: 2,
       });
       assert.equal(nonNumeric.restIntervalMin, undefined);
       assert.equal(nonNumeric.dailyReportHour, undefined);
+      assert.equal(nonNumeric.dailyReportMinute, 59);
       assert.equal(nonNumeric.themeSyncEnabled, undefined);
       assert.equal(nonNumeric.contextAlertWarnPct, 95);
       assert.equal(nonNumeric.quotaAlertLowPct, 5);
@@ -773,8 +775,9 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('data-agp-num="ctxWarnPct"'), '上下文快满提醒应支持自定义数值');
     assert.ok(widgetSrc.includes('data-agp-num="quotaLowPct"'), '额度偏低提醒应支持自定义数值');
     assert.ok(widgetSrc.includes('data-agp-num="restInterval"'), '休息提醒间隔应支持自定义数值');
-    assert.ok(widgetSrc.includes('data-agp-num="reportHour"'), '战报播报时间应支持自定义数值');
+    assert.ok(widgetSrc.includes('data-agp-time="reportTime"'), '战报播报时间应支持分钟级选择');
     assert.ok(widgetSrc.includes('data-agp-num="randomInterval"'), '随机触发间隔应支持自定义数值');
+    assert.ok(widgetSrc.includes("'120s'"), '随机触发间隔应包含 30/60/90/120s 预设');
     assert.ok(widgetSrc.includes('data-agp-opt="vol" min="0"'), '音效音量滑块最低值应为 0');
     assert.ok(widgetSrc.includes('grid-auto-rows: minmax(34px, auto)'), '动画网格应锁定最小行高防止挤压');
     assert.ok(widgetSrc.includes('flex-shrink: 0'), '面板内容子区段应禁止被 flex 纵向压缩');
@@ -866,7 +869,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
       /runUsageBackgroundSync[\s\S]{0,1200}localStorage\.getItem\(DAILY_REPORT_STORAGE_KEY\)/.test(widgetSrc),
       '每日战报评估前应重读 localStorage 防止多窗口重复播报',
     );
-    // 8. 自定义上下文/额度告警阈值生效验证
+    // 8. 自定义上下文/额度告警阈值与分钟级战报生效验证
     const customCtx = {};
     assert.equal(bridge.evaluateContextAlert(customCtx, { usedPct: 69 }, 'cx', 70), null);
     assert.equal(bridge.evaluateContextAlert(customCtx, { usedPct: 72 }, 'cx', 70)?.level, 'warn');
@@ -874,6 +877,9 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     const customQuota = {};
     assert.equal(bridge.evaluateQuotaAlert(customQuota, { poolKey: 'Gemini', remaining5hPct: 31, minRemainingPct: 31 }, 30), null);
     assert.equal(bridge.evaluateQuotaAlert(customQuota, { poolKey: 'Gemini', remaining5hPct: 28, minRemainingPct: 28 }, 30)?.level, 'low');
+    const minDaily = {};
+    assert.equal(bridge.evaluateDailyReportTrigger(minDaily, { calls: 5, totalTokens: 1000, costUsd: 0.1, savedCostUsd: 0 }, false, new Date(2026, 11, 26, 21, 29, 0).getTime(), 21, 30), null);
+    assert.equal(bridge.evaluateDailyReportTrigger(minDaily, { calls: 5, totalTokens: 1000, costUsd: 0.1, savedCostUsd: 0 }, false, new Date(2026, 11, 26, 21, 30, 0).getTime(), 21, 30)?.level, 'daily_report');
   });
 
   console.log(`\n✅ 全部 ${passed} 项回归测试通过！`);

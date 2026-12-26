@@ -92,6 +92,10 @@ export function sanitizePetPrefs(input) {
   if (reportHour !== null) {
     out.dailyReportHour = Math.max(0, Math.min(23, Math.round(reportHour)));
   }
+  const reportMin = parseFiniteNumeric(input.dailyReportMinute);
+  if (reportMin !== null) {
+    out.dailyReportMinute = Math.max(0, Math.min(59, Math.round(reportMin)));
+  }
   const ctxWarn = parseFiniteNumeric(input.contextAlertWarnPct);
   if (ctxWarn !== null) {
     out.contextAlertWarnPct = Math.max(50, Math.min(95, Math.round(ctxWarn)));

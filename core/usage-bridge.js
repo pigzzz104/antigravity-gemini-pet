@@ -438,14 +438,15 @@
     return `${y}-${m}-${day}`;
   }
 
-  function evaluateDailyReportTrigger(state, todayData, isRunning, nowMs, targetHour) {
+  function evaluateDailyReportTrigger(state, todayData, isRunning, nowMs, targetHour, targetMinute = 0) {
     if (!state || typeof state !== 'object' || isRunning || !todayData) return null;
     const calls = safeNum(todayData.calls) ?? 0;
     if (calls <= 0) return null;
     const now = safeNum(nowMs) ?? Date.now();
     const hour = Math.max(0, Math.min(23, Math.round(safeNum(targetHour) ?? 21)));
+    const minute = Math.max(0, Math.min(59, Math.round(safeNum(targetMinute) ?? 0)));
     const d = new Date(now);
-    if (d.getHours() < hour) return null;
+    if (d.getHours() * 60 + d.getMinutes() < hour * 60 + minute) return null;
     const dateKey = formatLocalDateKey(now);
     if (state.lastReportedDate === dateKey) return null;
     state.lastReportedDate = dateKey;

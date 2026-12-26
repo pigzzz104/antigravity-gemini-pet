@@ -51,7 +51,7 @@
     randomAllAvailable: true, // true = 自动将全部已生成的真实动画纳入随机播放池（新增自动生效）
     roamEnabled: true,
     fixedMode: false,
-    randomIntervalSec: 48,
+    randomIntervalSec: 60,
     randomPool: { ...DEFAULT_RANDOM_POOL },
     festivalMode: 'auto',
     bubbleOpacity: 0.86,
@@ -71,6 +71,7 @@
     restIntervalMin: 45,
     dailyReportEnabled: true,
     dailyReportHour: 21,
+    dailyReportMinute: 0,
     themeSyncEnabled: true,
   };
 
@@ -1889,6 +1890,24 @@
         color: var(--md-sys-color-on-surface-variant);
         user-select: none;
       }
+      .agp-time-input {
+        height: 26px;
+        padding: 0 7px;
+        border-radius: 8px;
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        outline: none;
+        transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .agp-time-input:focus-visible {
+        border-color: var(--md-sys-color-primary);
+        outline: 1px solid var(--md-sys-color-primary);
+      }
       .agp-m-divider {
         height: 1px;
         background: var(--md-sys-color-outline-variant);
@@ -3572,12 +3591,13 @@
     } catch {}
     const d = new Date(now);
     const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const targetHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Number(prefs.dailyReportHour) : 21;
+    const targetHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Math.max(0, Math.min(23, Math.round(Number(prefs.dailyReportHour)))) : 21;
+    const targetMinute = Number.isFinite(Number(prefs.dailyReportMinute)) ? Math.max(0, Math.min(59, Math.round(Number(prefs.dailyReportMinute)))) : 0;
     const needToday = Boolean(
       prefs.usageSyncEnabled &&
       prefs.dailyReportEnabled &&
       !prefs.dndMode &&
-      d.getHours() >= targetHour &&
+      (d.getHours() * 60 + d.getMinutes()) >= (targetHour * 60 + targetMinute) &&
       usageDailyReportState.lastReportedDate !== todayKey,
     );
     const needAnomalyFallback = reason === 'idle' || !!prefs.autoReact;
@@ -3676,6 +3696,7 @@
         isActive,
         now,
         targetHour,
+        targetMinute,
       );
     }
 
@@ -3810,7 +3831,7 @@
           </div>`;
       }).join('');
 
-      const randSec = Math.max(10, Math.min(600, Math.round(Number(prefs.randomIntervalSec) || 48)));
+      const randSec = Math.max(10, Math.min(600, Math.round(Number(prefs.randomIntervalSec) || 60)));
       body.innerHTML = `
         ${buildMdSwitchRow('random', t('启用随机动作', 'Random idle actions'), prefs.randomEnabled, enabledCount)}
         ${buildMdSwitchRow('randomAll', t('全量已有动画自动纳入', 'Include all available clips'), isAllMode, totalReady)}
@@ -3823,9 +3844,10 @@
           </div>
           <div class="agp-seg-group is-full" role="group">
             ${[
-              [25, '25s'],
-              [48, '48s'],
-              [105, '105s'],
+              [30, '30s'],
+              [60, '60s'],
+              [90, '90s'],
+              [120, '120s'],
             ].map(([sec, label]) => `<button type="button" class="agp-seg-btn ${randSec === sec ? 'active' : ''}" data-interval="${sec}">${label}</button>`).join('')}
           </div>
         </div>
@@ -3984,6 +4006,8 @@
     const quotaLowVal = Math.max(5, Math.min(50, Math.round(Number(prefs.quotaAlertLowPct) || 20)));
     const restVal = Math.max(20, Math.min(180, Math.round(Number(prefs.restIntervalMin) || 45)));
     const reportHour = Number.isFinite(Number(prefs.dailyReportHour)) ? Math.max(0, Math.min(23, Math.round(Number(prefs.dailyReportHour)))) : 21;
+    const reportMin = Number.isFinite(Number(prefs.dailyReportMinute)) ? Math.max(0, Math.min(59, Math.round(Number(prefs.dailyReportMinute)))) : 0;
+    const reportTimeStr = `${String(reportHour).padStart(2, '0')}:${String(reportMin).padStart(2, '0')}`;
     const volPct = Math.max(0, Math.min(100, Math.round((Number.isFinite(Number(prefs.soundVolume)) ? Number(prefs.soundVolume) : 0.32) * 100)));
     const festChips = [
       { id: 'auto', label: t('自动', 'Auto') },
@@ -4025,11 +4049,11 @@
       ${buildMdSwitchRow('dailyReport', t('每日晚间战报', 'Evening daily report'), prefs.dailyReportEnabled !== false)}
       <div class="agp-setting-block">
         <div class="agp-m-row">
-          <span class="agp-switch-label">${escHtml(t('战报播报时间', 'Report Hour'))}</span>
-          ${buildMdNumField('reportHour', reportHour, 0, 23, t('时', 'h'))}
+          <span class="agp-switch-label">${escHtml(t('战报播报时间', 'Report Time'))}</span>
+          <input type="time" class="agp-time-input" data-agp-time="reportTime" value="${reportTimeStr}" />
         </div>
         <div class="agp-seg-group is-full" role="group">
-          ${[20, 21, 22].map((h) => `<button type="button" class="agp-seg-btn ${reportHour === h ? 'active' : ''}" data-report-hour="${h}">${h}:00</button>`).join('')}
+          ${[20, 21, 22].map((h) => `<button type="button" class="agp-seg-btn ${reportHour === h && reportMin === 0 ? 'active' : ''}" data-report-hour="${h}">${h}:00</button>`).join('')}
         </div>
       </div>
 
@@ -4130,13 +4154,16 @@
     body.querySelectorAll('[data-report-hour]').forEach((btn) => {
       btn.addEventListener('click', () => {
         prefs.dailyReportHour = Number(btn.dataset.reportHour);
+        prefs.dailyReportMinute = 0;
         savePrefs();
         rerender();
       });
     });
-    body.querySelector('[data-agp-num="reportHour"]')?.addEventListener('change', (e) => {
-      const n = Number(e.target.value);
-      prefs.dailyReportHour = Number.isFinite(n) ? Math.max(0, Math.min(23, Math.round(n))) : 21;
+    body.querySelector('[data-agp-time="reportTime"]')?.addEventListener('change', (e) => {
+      const m = String(e.target.value || '').match(/^(\d{1,2}):(\d{1,2})$/);
+      if (!m) return;
+      prefs.dailyReportHour = Math.max(0, Math.min(23, Number(m[1])));
+      prefs.dailyReportMinute = Math.max(0, Math.min(59, Number(m[2])));
       savePrefs();
       rerender();
     });
