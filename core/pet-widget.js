@@ -465,6 +465,11 @@
   let hoverTiltTarget = 0;
   let hoverShiftX = 0;
   let hoverShiftXTarget = 0;
+  let hoverLift = 0;
+  let hoverLiftTarget = 0;
+  let hoverDwellTimer = null;
+  let lastHoverGreetAt = 0;
+  let stageHoverRelY = 0.5;
   let hoverFacing = 1;
   let pointerDownRelY = 0.5;
   let headPetAccumX = 0;
@@ -3247,8 +3252,10 @@
       Math.abs(tiltDeg) > 0.1 ||
       Math.abs(hoverTilt - hoverTiltTarget) > 0.08 ||
       Math.abs(hoverShiftX - hoverShiftXTarget) > 0.08 ||
+      Math.abs(hoverLift - hoverLiftTarget) > 0.08 ||
       Math.abs(hoverTilt) > 0.08 ||
       Math.abs(hoverShiftX) > 0.08 ||
+      Math.abs(hoverLift) > 0.08 ||
       fxGlowAlpha > 0.02 ||
       fxParticles.length > 0 ||
       trailRibbonA.length > 0 ||
@@ -3278,8 +3285,10 @@
     const effShiftTarget = typingActive ? -2.2 : hoverShiftXTarget;
     hoverTilt += (effTiltTarget - hoverTilt) * Math.min(1, dt * 8);
     hoverShiftX += (effShiftTarget - hoverShiftX) * Math.min(1, dt * 8);
+    hoverLift += (hoverLiftTarget - hoverLift) * Math.min(1, dt * 11);
     if (Math.abs(hoverTilt) < 0.05 && Math.abs(effTiltTarget) < 0.05) hoverTilt = 0;
     if (Math.abs(hoverShiftX) < 0.05 && Math.abs(effShiftTarget) < 0.05) hoverShiftX = 0;
+    if (Math.abs(hoverLift) < 0.05 && Math.abs(hoverLiftTarget) < 0.05) hoverLift = 0;
 
     // 抛掷重力与反弹物理
     if (!isDragging && isFalling) {
@@ -3389,12 +3398,13 @@
     const glideTilt = isGliding ? roamDir * 5.5 : 0;
     const activeTilt = isDragging ? tiltDeg : (isGliding ? glideTilt : hoverTilt);
     const activeShiftX = isDragging || isGliding ? 0 : hoverShiftX;
+    const activeShiftY = isGliding ? glideBobY : (isDragging ? 0 : hoverLift);
     const flip = isGliding ? facing : 1;
 
     if (visualEl) {
       const neutral =
         flip === 1 &&
-        Math.abs(glideBobY) < 0.15 &&
+        Math.abs(activeShiftY) < 0.12 &&
         Math.abs(activeShiftX) < 0.1 &&
         Math.abs(squashX - 1) < 0.005 &&
         Math.abs(squashY - 1) < 0.005 &&
@@ -3402,7 +3412,7 @@
       if (neutral) {
         if (visualEl.style.transform) visualEl.style.transform = '';
       } else {
-        visualEl.style.transform = `translate3d(${activeShiftX.toFixed(1)}px, ${glideBobY.toFixed(1)}px, 0) rotate(${activeTilt.toFixed(1)}deg) scaleX(${(flip * squashX).toFixed(3)}) scaleY(${squashY.toFixed(3)})`;
+        visualEl.style.transform = `translate3d(${activeShiftX.toFixed(1)}px, ${activeShiftY.toFixed(1)}px, 0) rotate(${activeTilt.toFixed(1)}deg) scaleX(${(flip * squashX).toFixed(3)}) scaleY(${squashY.toFixed(3)})`;
       }
     }
 
@@ -5202,12 +5212,61 @@
     stageEl.addEventListener('pointerdown', onPointerDown);
     cleanups.push(() => stageEl?.removeEventListener('pointerdown', onPointerDown));
 
-    // 头顶猫耳悬停左右抚摸手势
+    // 鼠标悬停微弹轻浮、停留打招呼与头顶猫耳抚摸
+    const clearHoverDwell = () => {
+      if (hoverDwellTimer) {
+        clearTimeout(hoverDwellTimer);
+        hoverDwellTimer = null;
+      }
+    };
+    const onStageHoverEnter = (e) => {
+      if (disposed || isDragging || isFalling || menuOpen || prefs.dndMode) return;
+      const now = Date.now();
+      lastUserActivityAt = now;
+      yawnedInIdle = false;
+      const rect = stageEl.getBoundingClientRect();
+      stageHoverRelY = rect.height > 0 ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) : 0.5;
+      hoverLiftTarget = -3.2;
+      squashX = 1.07;
+      squashY = 0.94;
+      ensureLoop();
+      if (sleeping) {
+        wakeFromNap();
+        return;
+      }
+      clearHoverDwell();
+      hoverDwellTimer = setTimeout(() => {
+        hoverDwellTimer = null;
+        const tNow = Date.now();
+        if (
+          disposed ||
+          isDragging ||
+          isFalling ||
+          menuOpen ||
+          prefs.dndMode ||
+          sleeping ||
+          workState !== 'idle' ||
+          roamMode !== 'idle' ||
+          (overrideAction && tNow < overrideUntil) ||
+          tNow - lastHoverGreetAt < 12000
+        ) return;
+        lastHoverGreetAt = tNow;
+        const pool = stageHoverRelY < 0.5
+          ? ['click_shy', 'click_wave', 'turn']
+          : ['click_wave', 'turn', 'click_happy'];
+        const avail = pool.filter((id) => hasActionWebm(id));
+        if (avail.length) {
+          const picked = avail[Math.floor(Math.random() * avail.length)];
+          playAction(picked, { durationMs: 2800, bubbleText: '', silentSound: true });
+        }
+      }, 650);
+    };
     const onStageHoverMove = (e) => {
       if (disposed || isDragging || isFalling || menuOpen || prefs.dndMode) return;
       const rect = stageEl.getBoundingClientRect();
       if (rect.height <= 0) return;
       const relY = (e.clientY - rect.top) / rect.height;
+      stageHoverRelY = Math.max(0, Math.min(1, relY));
       if (relY > 0.48) {
         headPetAccumX = 0;
         return;
@@ -5229,15 +5288,22 @@
       if (headPetAccumX >= 92) {
         headPetAccumX = 0;
         headPetWindowStart = now;
+        clearHoverDwell();
         handleHeadPet();
       }
     };
     const onStageHoverLeave = () => {
       headPetAccumX = 0;
+      clearHoverDwell();
+      hoverLiftTarget = 0;
+      ensureLoop();
     };
+    stageEl.addEventListener('pointerenter', onStageHoverEnter);
     stageEl.addEventListener('pointermove', onStageHoverMove);
     stageEl.addEventListener('pointerleave', onStageHoverLeave);
     cleanups.push(() => {
+      clearHoverDwell();
+      stageEl?.removeEventListener('pointerenter', onStageHoverEnter);
       stageEl?.removeEventListener('pointermove', onStageHoverMove);
       stageEl?.removeEventListener('pointerleave', onStageHoverLeave);
     });
@@ -5652,6 +5718,8 @@
     composerResizeObserver = null;
     observedComposerEls = [];
     clearTimeout(bubbleTimer);
+    clearTimeout(hoverDwellTimer);
+    hoverDwellTimer = null;
     clearTimeout(remotePrefsTimer);
     remotePrefsTimer = null;
     clearTimeout(usageIdleSyncTimer);

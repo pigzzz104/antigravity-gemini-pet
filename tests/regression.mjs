@@ -783,6 +783,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('step="1"'), '倒计时时间组件应支持秒级步进');
     assert.ok(widgetSrc.includes('.agp-slot.is-under'), '不同动作切换应使用底层保实盖顶切换避免透底闪烁');
     assert.ok(widgetSrc.includes('LOOPING_ACTIONS'), '应区分循环动画与单次自然收尾动画');
+    assert.ok(widgetSrc.includes('onStageHoverEnter'), '应支持鼠标悬停微弹轻浮与停留互动');
     assert.ok(widgetSrc.includes('handleHeadPet'), '应支持头顶悬停抚摸交互');
     assert.ok(widgetSrc.includes('wakeFromNap'), '应支持休眠打盹与活动惊醒闭环');
     assert.ok(widgetSrc.includes('SUBTLE_IDLE_VARIATIONS'), '应支持待机微动作变奏打破机械循环');
