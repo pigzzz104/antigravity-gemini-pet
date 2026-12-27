@@ -781,6 +781,11 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('data-agp-opt="vol" min="0"'), '音效音量滑块最低值应为 0');
     assert.ok(widgetSrc.includes('data-agp-opt="todo-time"'), '倒计时待办应使用原生 HH:MM:SS 时间组件');
     assert.ok(widgetSrc.includes('step="1"'), '倒计时时间组件应支持秒级步进');
+    assert.ok(widgetSrc.includes('crossfadeLoopCurrentVideo'), '循环动画应支持 A/B 双槽尾帧交叉淡化');
+    assert.ok(widgetSrc.includes('LOOPING_ACTIONS'), '应区分循环动画与单次自然收尾动画');
+    assert.ok(widgetSrc.includes('handleHeadPet'), '应支持头顶悬停抚摸交互');
+    assert.ok(widgetSrc.includes('wakeFromNap'), '应支持休眠打盹与活动惊醒闭环');
+    assert.ok(widgetSrc.includes('SUBTLE_IDLE_VARIATIONS'), '应支持待机微动作变奏打破机械循环');
     assert.ok(widgetSrc.includes('FESTIVAL_ACTIONS'), '节日装扮应联动真实节日 WebM 动画映射');
     assert.ok(widgetSrc.includes('getFestivalActionIds'), '应按已安装素材筛选节日专属动画');
     assert.ok(widgetSrc.includes('mediaSwapSeq'), '视频切换应使用递增序号隔离异步竞态');

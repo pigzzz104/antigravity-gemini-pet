@@ -435,10 +435,50 @@
   try {
     usageDailyReportState.lastReportedDate = localStorage.getItem(DAILY_REPORT_STORAGE_KEY) || '';
   } catch {}
+  const LOOPING_ACTIONS = new Set([
+    'idle', 'drag', 'work_think', 'work_tool', 'work_result', 'work_wait',
+    'act_nap', 'move_step', 'move_crab', 'move_run',
+  ]);
+  const SUBTLE_IDLE_VARIATIONS = ['turn', 'act_tail_pat', 'act_hum', 'act_stretch', 'act_mirror'];
+  const SHORT_ACTION_MS = Object.freeze({
+    click_happy: 3400,
+    click_shy: 3400,
+    click_tickle: 3400,
+    click_tsundere: 3600,
+    click_wave: 3200,
+    act_doze_wake: 3200,
+    act_startled: 3300,
+    act_yawn: 4400,
+    turn: 4000,
+    act_tail_pat: 4400,
+    act_hum: 4600,
+    act_stretch: 4600,
+    act_mirror: 4600,
+    act_note: 4200,
+  });
+
   let activeSlot = 0; // A/B 双缓冲槽位 0 | 1
   let shownMediaKey = '';
   let mediaSwapSeq = 0;
   let manualOverrideUntil = 0;
+  let hoverTilt = 0;
+  let hoverTiltTarget = 0;
+  let hoverShiftX = 0;
+  let hoverShiftXTarget = 0;
+  let hoverFacing = 1;
+  let pointerDownRelY = 0.5;
+  let headPetAccumX = 0;
+  let headPetLastX = 0;
+  let headPetLastDir = 0;
+  let headPetWindowStart = 0;
+  let lastHeadPetAt = 0;
+  let lastUserActivityAt = Date.now();
+  let lastTypingAt = 0;
+  let typingBurstCount = 0;
+  let lastTypingReactAt = 0;
+  let yawnedInIdle = false;
+  let idleLoopCycles = 0;
+  let wasThrownAirborne = false;
 
   // FX 60fps 反重力星辰粒子与彩带
   const fxParticles = [];
@@ -1381,7 +1421,7 @@
         width: 100%;
         height: 100%;
         opacity: 0;
-        transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1);
         pointer-events: none;
       }
       #agy-gemini-pet-root .agp-slot.is-front { opacity: 1; }
@@ -2423,19 +2463,7 @@
     const blobUrl = await fetchAssetBlobUrl(mediaRel);
     if (disposed || !blobUrl || swapSeq !== mediaSwapSeq) return;
 
-    const curSlot = slotEls[activeSlot];
-    if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
-      curSlot.img.classList.remove('is-active');
-      curSlot.video.classList.add('is-active');
-      try { curSlot.video.currentTime = 0; } catch {}
-      curSlot.video.play().catch(() => {});
-      return;
-    }
-
-    const nextIdx = activeSlot === 0 ? 1 : 0;
-    const nextSlot = slotEls[nextIdx];
-    const prevSlot = slotEls[activeSlot];
-    if (!nextSlot) return;
+    const shouldLoop = LOOPING_ACTIONS.has(plan.actionId) && (!overrideAction || plan.actionId === 'act_nap');
 
     const syncVideoAspect = (video) => {
       if (!video) return;
@@ -2446,17 +2474,89 @@
       }
     };
 
+    const bindSlotPlaybackGuards = (slot, slotBlobUrl, slotSeq, loopMode, actionId) => {
+      if (!slot?.video) return;
+      const vid = slot.video;
+      vid.loop = false;
+      vid.ontimeupdate = null;
+      vid.onended = null;
+      let loopTriggered = false;
+
+      const triggerCrossfadeLoop = () => {
+        if (loopTriggered || disposed || slotSeq !== mediaSwapSeq) return;
+        loopTriggered = true;
+        if (actionId === 'idle' && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !prefs.dndMode) {
+          idleLoopCycles += 1;
+          if (idleLoopCycles >= 2 && Math.random() < 0.45) {
+            idleLoopCycles = 0;
+            const subtlePool = SUBTLE_IDLE_VARIATIONS.filter((id) => hasActionWebm(id) && !recentRandomIds.includes(id));
+            if (subtlePool.length) {
+              const nextSubtle = subtlePool[Math.floor(Math.random() * subtlePool.length)];
+              recentRandomIds.push(nextSubtle);
+              if (recentRandomIds.length > 6) recentRandomIds.shift();
+              playAction(nextSubtle, { bubbleText: '', silentSound: true });
+              return;
+            }
+          }
+        }
+        crossfadeLoopCurrentVideo(slotBlobUrl, actionId);
+      };
+
+      if (loopMode) {
+        vid.ontimeupdate = () => {
+          if (loopTriggered || disposed || slotSeq !== mediaSwapSeq) return;
+          const dur = vid.duration;
+          if (Number.isFinite(dur) && dur > 1.2 && (dur - vid.currentTime) <= 0.38) {
+            triggerCrossfadeLoop();
+          }
+        };
+        vid.onended = () => triggerCrossfadeLoop();
+      } else {
+        vid.onended = () => {
+          if (disposed || slotSeq !== mediaSwapSeq) return;
+          if (overrideAction && actionId === resolveActionId(overrideAction)) {
+            overrideAction = null;
+            overrideUntil = 0;
+            manualOverrideUntil = 0;
+            syncVisualMedia();
+          }
+        };
+      }
+    };
+
+    const curSlot = slotEls[activeSlot];
+    if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
+      curSlot.img.classList.remove('is-active');
+      curSlot.video.classList.add('is-active');
+      bindSlotPlaybackGuards(curSlot, blobUrl, swapSeq, shouldLoop, plan.actionId);
+      try { curSlot.video.currentTime = 0; } catch {}
+      curSlot.video.play().catch(() => {});
+      return;
+    }
+
+    const nextIdx = activeSlot === 0 ? 1 : 0;
+    const nextSlot = slotEls[nextIdx];
+    const prevSlot = slotEls[activeSlot];
+    if (!nextSlot) return;
+
     const commitSwap = () => {
       if (disposed || swapSeq !== mediaSwapSeq) return;
-      if (webmRel) syncVideoAspect(nextSlot.video);
+      if (webmRel) {
+        syncVideoAspect(nextSlot.video);
+        bindSlotPlaybackGuards(nextSlot, blobUrl, swapSeq, shouldLoop, plan.actionId);
+      }
       nextSlot.wrap.classList.add('is-front');
       if (prevSlot && prevSlot !== nextSlot) {
         prevSlot.wrap.classList.remove('is-front');
+        if (prevSlot.video) {
+          prevSlot.video.ontimeupdate = null;
+          prevSlot.video.onended = null;
+        }
         setTimeout(() => {
           if (prevSlot && !prevSlot.wrap.classList.contains('is-front')) {
             try { prevSlot.video.pause(); } catch {}
           }
-        }, 210);
+        }, 310);
       }
       activeSlot = nextIdx;
     };
@@ -2464,7 +2564,7 @@
     if (webmRel) {
       nextSlot.img.classList.remove('is-active');
       nextSlot.video.classList.add('is-active');
-      nextSlot.video.loop = true;
+      nextSlot.video.loop = false;
       nextSlot.video.muted = true;
       nextSlot.video.playsInline = true;
       nextSlot.video.oncanplay = null;
@@ -2499,6 +2599,91 @@
       } else {
         commitSwap();
       }
+    }
+  }
+
+  function crossfadeLoopCurrentVideo(blobUrl, actionId) {
+    if (disposed || !blobUrl || !slotEls.length) return;
+    const nextIdx = activeSlot === 0 ? 1 : 0;
+    const nextSlot = slotEls[nextIdx];
+    const prevSlot = slotEls[activeSlot];
+    if (!nextSlot?.video || !prevSlot) return;
+
+    const swapSeq = ++mediaSwapSeq;
+    nextSlot.img.classList.remove('is-active');
+    nextSlot.video.classList.add('is-active');
+    nextSlot.video.loop = false;
+    nextSlot.video.muted = true;
+    nextSlot.video.playsInline = true;
+    nextSlot.video.oncanplay = null;
+    nextSlot.video.onloadeddata = null;
+
+    const finishSwap = () => {
+      if (disposed || swapSeq !== mediaSwapSeq) return;
+      const vw = nextSlot.video.videoWidth || 0;
+      const vh = nextSlot.video.videoHeight || 0;
+      if (vw > 0 && vh > 0) nextSlot.video.classList.toggle('is-wide-16x9', vw > vh * 1.3);
+      nextSlot.wrap.classList.add('is-front');
+      prevSlot.wrap.classList.remove('is-front');
+      if (prevSlot.video) {
+        prevSlot.video.ontimeupdate = null;
+        prevSlot.video.onended = null;
+      }
+      setTimeout(() => {
+        if (prevSlot && !prevSlot.wrap.classList.contains('is-front')) {
+          try { prevSlot.video.pause(); } catch {}
+        }
+      }, 310);
+      activeSlot = nextIdx;
+
+      let nextLoopTriggered = false;
+      const rearm = () => {
+        if (nextLoopTriggered || disposed || swapSeq !== mediaSwapSeq) return;
+        nextLoopTriggered = true;
+        if (actionId === 'idle' && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !prefs.dndMode) {
+          idleLoopCycles += 1;
+          if (idleLoopCycles >= 2 && Math.random() < 0.45) {
+            idleLoopCycles = 0;
+            const subtlePool = SUBTLE_IDLE_VARIATIONS.filter((id) => hasActionWebm(id) && !recentRandomIds.includes(id));
+            if (subtlePool.length) {
+              const nextSubtle = subtlePool[Math.floor(Math.random() * subtlePool.length)];
+              recentRandomIds.push(nextSubtle);
+              if (recentRandomIds.length > 6) recentRandomIds.shift();
+              playAction(nextSubtle, { bubbleText: '', silentSound: true });
+              return;
+            }
+          }
+        }
+        crossfadeLoopCurrentVideo(blobUrl, actionId);
+      };
+      nextSlot.video.ontimeupdate = () => {
+        if (nextLoopTriggered || disposed || swapSeq !== mediaSwapSeq) return;
+        const dur = nextSlot.video.duration;
+        if (Number.isFinite(dur) && dur > 1.2 && (dur - nextSlot.video.currentTime) <= 0.38) {
+          rearm();
+        }
+      };
+      nextSlot.video.onended = rearm;
+    };
+
+    const runPlay = () => {
+      if (disposed || swapSeq !== mediaSwapSeq) return;
+      nextSlot.video.oncanplay = null;
+      nextSlot.video.onloadeddata = null;
+      try { nextSlot.video.currentTime = 0; } catch {}
+      nextSlot.video.play().then(finishSwap).catch(finishSwap);
+    };
+
+    if (nextSlot.video.src !== blobUrl) {
+      nextSlot.video.onloadeddata = runPlay;
+      nextSlot.video.oncanplay = runPlay;
+      nextSlot.video.src = blobUrl;
+      nextSlot.video.load();
+    } else if (nextSlot.video.readyState >= 2) {
+      runPlay();
+    } else {
+      nextSlot.video.onloadeddata = runPlay;
+      nextSlot.video.oncanplay = runPlay;
     }
   }
 
@@ -3134,9 +3319,14 @@
       isFalling ||
       roamMode === 'walk' ||
       now < shakeUntil ||
+      (now - lastTypingAt) < 2500 ||
       Math.abs(squashX - 1) > 0.005 ||
       Math.abs(squashY - 1) > 0.005 ||
       Math.abs(tiltDeg) > 0.1 ||
+      Math.abs(hoverTilt - hoverTiltTarget) > 0.08 ||
+      Math.abs(hoverShiftX - hoverShiftXTarget) > 0.08 ||
+      Math.abs(hoverTilt) > 0.08 ||
+      Math.abs(hoverShiftX) > 0.08 ||
       fxGlowAlpha > 0.02 ||
       fxParticles.length > 0 ||
       trailRibbonA.length > 0 ||
@@ -3161,6 +3351,13 @@
     squashX += (1 - squashX) * Math.min(1, dt * 13);
     squashY += (1 - squashY) * Math.min(1, dt * 13);
     if (!isDragging) tiltDeg += (0 - tiltDeg) * Math.min(1, dt * 10);
+    const typingActive = !isDragging && !sleeping && workState === 'idle' && (nowMs - lastTypingAt) < 2200;
+    const effTiltTarget = typingActive ? -3.2 : hoverTiltTarget;
+    const effShiftTarget = typingActive ? -2.2 : hoverShiftXTarget;
+    hoverTilt += (effTiltTarget - hoverTilt) * Math.min(1, dt * 8);
+    hoverShiftX += (effShiftTarget - hoverShiftX) * Math.min(1, dt * 8);
+    if (Math.abs(hoverTilt) < 0.05 && Math.abs(effTiltTarget) < 0.05) hoverTilt = 0;
+    if (Math.abs(hoverShiftX) < 0.05 && Math.abs(effShiftTarget) < 0.05) hoverShiftX = 0;
 
     // 抛掷重力与反弹物理
     if (!isDragging && isFalling) {
@@ -3204,7 +3401,19 @@
           prefs.rx = x / Math.max(1, window.innerWidth);
           prefs.ry = y / Math.max(1, window.innerHeight);
           savePrefs();
-          syncVisualMedia();
+          if (wasThrownAirborne) {
+            wasThrownAirborne = false;
+            const reactId = Math.random() < 0.5 && hasActionWebm('act_startled')
+              ? 'act_startled'
+              : (hasActionWebm('click_tsundere') ? 'click_tsundere' : 'idle');
+            if (reactId !== 'idle') {
+              playAction(reactId, { durationMs: 3400, bubbleText: reactId === 'act_startled' ? t('突然飞起来吓了一跳', 'Whoa, that landing startled me') : t('不要随便把人丢出去', 'Hey, careful tossing me around') });
+            } else {
+              syncVisualMedia();
+            }
+          } else {
+            syncVisualMedia();
+          }
         }
       }
     }
@@ -3251,25 +3460,27 @@
 
     applyRootPosition();
 
-    // 视觉变形（仅在需要时写 transform，不干扰 CSS 待机关键帧）
+    // 视觉变形
     const nowSec = now / 1000;
     const isGliding = roamMode === 'walk' && !isDragging && !sleeping;
     const glideBobY = isGliding ? (-6 + Math.sin(nowSec * 4.4) * 4.5) : 0;
     const glideTilt = isGliding ? roamDir * 5.5 : 0;
-    const activeTilt = isDragging ? tiltDeg : glideTilt;
+    const activeTilt = isDragging ? tiltDeg : (isGliding ? glideTilt : hoverTilt);
+    const activeShiftX = isDragging || isGliding ? 0 : hoverShiftX;
     const flip = isGliding ? facing : 1;
 
     if (visualEl) {
       const neutral =
         flip === 1 &&
         Math.abs(glideBobY) < 0.15 &&
+        Math.abs(activeShiftX) < 0.1 &&
         Math.abs(squashX - 1) < 0.005 &&
         Math.abs(squashY - 1) < 0.005 &&
         Math.abs(activeTilt) < 0.1;
       if (neutral) {
         if (visualEl.style.transform) visualEl.style.transform = '';
       } else {
-        visualEl.style.transform = `translateY(${glideBobY.toFixed(1)}px) rotate(${activeTilt.toFixed(1)}deg) scaleX(${(flip * squashX).toFixed(3)}) scaleY(${squashY.toFixed(3)})`;
+        visualEl.style.transform = `translate3d(${activeShiftX.toFixed(1)}px, ${glideBobY.toFixed(1)}px, 0) rotate(${activeTilt.toFixed(1)}deg) scaleX(${(flip * squashX).toFixed(3)}) scaleY(${squashY.toFixed(3)})`;
       }
     }
 
@@ -3279,19 +3490,20 @@
     }
   }
 
-  // ---- 动作触发、点击多动作随机回应、全量已有动画随机播放调度 ----
+  // ---- 动作触发、点击分部位回应、抚摸与休眠惊醒闭环 ----
   function playAction(actionId, opts = {}) {
     if (disposed) return false;
     const id = resolveActionId(actionId);
     const act = ACTIONS[id] || ACTIONS.idle;
-    const durationMs = Number(opts.durationMs) || act.durationMs || 7900;
+    const defaultMs = SHORT_ACTION_MS[id] || act.durationMs || 7900;
+    const durationMs = Number(opts.durationMs) || defaultMs;
     const isManual = !!opts.manual;
 
     if (id === 'act_nap') {
-      sleeping = false;
+      sleeping = !!opts.enterSleep;
       roamMode = 'idle';
-      overrideAction = id;
-      overrideUntil = Date.now() + durationMs;
+      overrideAction = sleeping ? null : id;
+      overrideUntil = sleeping ? 0 : (Date.now() + durationMs);
       if (isManual) manualOverrideUntil = overrideUntil;
       setStatusPill('Zzz', false);
     } else {
@@ -3336,7 +3548,7 @@
     if (act.sound && !opts.silentSound) playSound(act.sound);
     const msg = opts.bubbleText !== undefined ? opts.bubbleText : pickLine(id);
     if (msg) {
-      showBubble(msg, Math.min(6200, Math.max(2800, durationMs)), {
+      showBubble(msg, Math.min(6200, Math.max(2400, durationMs)), {
         isAlert: id === 'work_wait' || id === 'work_error' || !!opts.isAlert,
         force: !!opts.forceBubble,
       });
@@ -3345,8 +3557,52 @@
     return true;
   }
 
-  function handlePoke() {
+  function wakeFromNap() {
+    if (!sleeping || disposed) return false;
+    sleeping = false;
+    yawnedInIdle = false;
+    lastUserActivityAt = Date.now();
+    setStatusPill('', false);
+    if (hasActionWebm('act_doze_wake')) {
+      playAction('act_doze_wake', { durationMs: 3200, bubbleText: '', silentSound: true });
+    } else {
+      syncVisualMedia();
+    }
+    return true;
+  }
+
+  function handleHeadPet() {
     const now = Date.now();
+    if (disposed || prefs.dndMode || isDragging || isFalling || now - lastHeadPetAt < 4500) return;
+    lastHeadPetAt = now;
+    lastUserActivityAt = now;
+    yawnedInIdle = false;
+    if (sleeping) {
+      sleeping = false;
+      setStatusPill('', false);
+    }
+    prefs.pats = (Number(prefs.pats) || 0) + 1;
+    prefs.affinity = (Number(prefs.affinity) || 0) + 1;
+    savePrefs();
+    squashX = 1.11;
+    squashY = 0.9;
+    ensureLoop();
+    const chosen = Math.random() < 0.65 && hasActionWebm('click_happy')
+      ? 'click_happy'
+      : (hasActionWebm('click_shy') ? 'click_shy' : 'click_happy');
+    playAction(chosen, { durationMs: 3200, manual: true });
+    spawnParticles(['+', '*'], 4);
+    refreshAllControlPanels();
+  }
+
+  function handlePoke(relY = 0.5) {
+    const now = Date.now();
+    lastUserActivityAt = now;
+    yawnedInIdle = false;
+    if (sleeping) {
+      wakeFromNap();
+      return;
+    }
     if (now - lastPokeAt < 2300) pokeCount += 1;
     else pokeCount = 1;
     lastPokeAt = now;
@@ -3359,15 +3615,23 @@
     squashY = 0.88;
     ensureLoop();
 
-    const availClicks = CLICK_ACTION_IDS.filter((cid) => hasActionWebm(cid));
     let chosen = 'click_happy';
-    if (pokeCount >= 4 && hasActionWebm('click_tsundere')) {
-      chosen = 'click_tsundere';
-      pokeCount = 0;
-    } else if (availClicks.length) {
-      chosen = availClicks[Math.floor(Math.random() * availClicks.length)];
+    if (relY < 0.44) {
+      const headChoices = ['click_happy', 'click_shy', 'click_wave'].filter((cid) => hasActionWebm(cid));
+      chosen = headChoices.length ? headChoices[Math.floor(Math.random() * headChoices.length)] : 'click_happy';
+    } else if (relY >= 0.78) {
+      const lowChoices = ['click_wave', 'act_startled', 'click_happy'].filter((cid) => hasActionWebm(cid));
+      chosen = lowChoices.length ? lowChoices[Math.floor(Math.random() * lowChoices.length)] : 'click_wave';
+    } else {
+      if (pokeCount >= 4 && hasActionWebm('click_tsundere')) {
+        chosen = 'click_tsundere';
+        pokeCount = 0;
+      } else {
+        const bodyChoices = ['click_tickle', 'click_shy', 'click_happy'].filter((cid) => hasActionWebm(cid));
+        chosen = bodyChoices.length ? bodyChoices[Math.floor(Math.random() * bodyChoices.length)] : 'click_tickle';
+      }
     }
-    playAction(chosen);
+    playAction(chosen, { manual: true });
     refreshAllControlPanels();
   }
 
@@ -4990,12 +5254,17 @@
       });
     });
 
-    // 指针拖拽（慢拖精准停靠 / 快拖抛掷反弹 / 轻点连戳触发哈气与老吴撼地掌；右键保留快捷菜单）
+    // 指针拖拽与分部位互动
     const onPointerDown = (e) => {
       if (e.button === 2) return;
       e.preventDefault();
+      lastUserActivityAt = Date.now();
+      yawnedInIdle = false;
+      const rect = stageEl.getBoundingClientRect();
+      pointerDownRelY = rect.height > 0 ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) : 0.5;
       isDragging = true;
       isFalling = false;
+      wasThrownAirborne = false;
       roamMode = 'idle';
       pointerMoved = false;
       dragOffsetX = e.clientX - x;
@@ -5010,6 +5279,123 @@
     };
     stageEl.addEventListener('pointerdown', onPointerDown);
     cleanups.push(() => stageEl?.removeEventListener('pointerdown', onPointerDown));
+
+    // 头顶猫耳悬停左右抚摸手势
+    const onStageHoverMove = (e) => {
+      if (disposed || isDragging || isFalling || menuOpen || prefs.dndMode) return;
+      const rect = stageEl.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const relY = (e.clientY - rect.top) / rect.height;
+      if (relY > 0.48) {
+        headPetAccumX = 0;
+        return;
+      }
+      const now = Date.now();
+      if (now - headPetWindowStart > 1400) {
+        headPetWindowStart = now;
+        headPetAccumX = 0;
+        headPetLastX = e.clientX;
+        headPetLastDir = 0;
+        return;
+      }
+      const dx = e.clientX - headPetLastX;
+      headPetLastX = e.clientX;
+      if (Math.abs(dx) < 2) return;
+      const dir = dx > 0 ? 1 : -1;
+      headPetAccumX += Math.abs(dx) * (headPetLastDir && dir !== headPetLastDir ? 1.4 : 1);
+      headPetLastDir = dir;
+      if (headPetAccumX >= 92) {
+        headPetAccumX = 0;
+        headPetWindowStart = now;
+        handleHeadPet();
+      }
+    };
+    const onStageHoverLeave = () => {
+      headPetAccumX = 0;
+    };
+    stageEl.addEventListener('pointermove', onStageHoverMove);
+    stageEl.addEventListener('pointerleave', onStageHoverLeave);
+    cleanups.push(() => {
+      stageEl?.removeEventListener('pointermove', onStageHoverMove);
+      stageEl?.removeEventListener('pointerleave', onStageHoverLeave);
+    });
+
+    // 近场光标微倾跟随与打盹惊醒
+    let lastProximityCheck = 0;
+    const onGlobalPointerMove = (e) => {
+      if (disposed || isDragging || isFalling) return;
+      const now = Date.now();
+      if (now - lastProximityCheck < 48) return;
+      lastProximityCheck = now;
+      lastUserActivityAt = now;
+      if (sleeping && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) >= 6) {
+        wakeFromNap();
+      }
+      if (menuOpen || prefs.dndMode || sleeping || workState !== 'idle') {
+        if (hoverTiltTarget !== 0 || hoverShiftXTarget !== 0 || hoverFacing !== 1) {
+          hoverTiltTarget = 0;
+          hoverShiftXTarget = 0;
+          hoverFacing = 1;
+          ensureLoop();
+        }
+        return;
+      }
+      const cx = x + prefs.sizePx * 0.5;
+      const cy = y + prefs.sizePx * 0.5;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= 260) {
+        const factor = 1 - dist / 260;
+        const clampedX = Math.max(-1, Math.min(1, dx / 180));
+        hoverTiltTarget = clampedX * 4.8 * (0.45 + 0.55 * factor);
+        hoverShiftXTarget = clampedX * 3.2 * (0.45 + 0.55 * factor);
+        ensureLoop();
+      } else if (hoverTiltTarget !== 0 || hoverShiftXTarget !== 0) {
+        hoverTiltTarget = 0;
+        hoverShiftXTarget = 0;
+        ensureLoop();
+      }
+    };
+    window.addEventListener('pointermove', onGlobalPointerMove, { passive: true });
+    cleanups.push(() => window.removeEventListener('pointermove', onGlobalPointerMove));
+
+    // 打字伴随感应
+    const onTypingSignal = (e) => {
+      if (disposed) return;
+      const target = e?.target;
+      if (!target || (menuEl && menuEl.contains(target))) return;
+      const isEditable = target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable;
+      if (!isEditable) return;
+      const now = Date.now();
+      lastUserActivityAt = now;
+      yawnedInIdle = false;
+      if (sleeping) wakeFromNap();
+      if (now - lastTypingAt > 3500) typingBurstCount = 0;
+      lastTypingAt = now;
+      typingBurstCount += 1;
+      ensureLoop();
+      if (
+        !prefs.dndMode &&
+        workState === 'idle' &&
+        !isDragging &&
+        !isFalling &&
+        (!overrideAction || now >= overrideUntil) &&
+        typingBurstCount >= 14 &&
+        now - lastTypingReactAt >= 28000
+      ) {
+        lastTypingReactAt = now;
+        typingBurstCount = 0;
+        const typingAct = hasActionWebm('act_note') && Math.random() < 0.6
+          ? 'act_note'
+          : (hasActionWebm('turn') ? 'turn' : null);
+        if (typingAct) {
+          playAction(typingAct, { durationMs: 4000, bubbleText: '', silentSound: true });
+        }
+      }
+    };
+    document.addEventListener('input', onTypingSignal, true);
+    cleanups.push(() => document.removeEventListener('input', onTypingSignal, true));
 
     const onPointerMove = (e) => {
       if (!isDragging || disposed) return;
@@ -5044,7 +5430,7 @@
       isDragging = false;
       rootEl?.classList.remove('dragging');
       if (!pointerMoved) {
-        handlePoke();
+        handlePoke(pointerDownRelY);
         return;
       }
       let thrown = false;
@@ -5058,6 +5444,7 @@
           vx = Math.max(-MAX_THROW_SPEED, Math.min(MAX_THROW_SPEED, rvx));
           vy = Math.max(-MAX_THROW_SPEED, Math.min(MAX_THROW_SPEED, rvy));
           isFalling = true;
+          wasThrownAirborne = true;
           thrown = true;
           ensureLoop();
         }
@@ -5202,10 +5589,37 @@
         overrideAction = null;
         syncVisualMedia();
       }
-      // 静帧自然眨眼刷新
+      // 静帧自然眨眼刷新与自然作息
       const pageReady = syncPageReadyVisibility();
       if (!sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging) {
         syncVisualMedia();
+      }
+      if (workState !== 'idle' || isDragging || isFalling) {
+        lastUserActivityAt = now;
+        yawnedInIdle = false;
+      }
+      if (
+        pageReady &&
+        !prefs.dndMode &&
+        !sleeping &&
+        !isDragging &&
+        !isFalling &&
+        !menuOpen &&
+        workState === 'idle' &&
+        roamMode === 'idle' &&
+        (!overrideAction || now >= overrideUntil)
+      ) {
+        const idleMs = now - lastUserActivityAt;
+        const hour = new Date(now).getHours();
+        const isLate = hour >= 23 || hour < 5;
+        const yawnAtMs = isLate ? 90_000 : 180_000;
+        const napAtMs = isLate ? 240_000 : 480_000;
+        if (idleMs >= napAtMs && hasActionWebm('act_nap')) {
+          playAction('act_nap', { enterSleep: true, bubbleText: '', silentSound: true });
+        } else if (!yawnedInIdle && idleMs >= yawnAtMs && hasActionWebm('act_yawn')) {
+          yawnedInIdle = true;
+          playAction('act_yawn', { durationMs: 4400, bubbleText: '', silentSound: true });
+        }
       }
       // 按用户自定义随机池调度自主小动作
       if (
@@ -5326,6 +5740,14 @@
     usageWaitingActive = false;
     while (cleanups.length) {
       try { cleanups.pop()?.(); } catch {}
+    }
+    for (const s of slotEls) {
+      if (s?.video) {
+        s.video.ontimeupdate = null;
+        s.video.onended = null;
+        s.video.oncanplay = null;
+        s.video.onloadeddata = null;
+      }
     }
     for (const url of blobCache.values()) {
       try { URL.revokeObjectURL(url); } catch {}
