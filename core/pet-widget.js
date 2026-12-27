@@ -1404,25 +1404,19 @@
           drop-shadow(0 0 8px rgba(186, 152, 255, 0.24));
       }
 
-      /* A/B 双缓冲盖顶切换层：底层保持不透明，上层快速覆盖避免透底闪烁 */
+      /* A/B 双缓冲原子切换层：新视频首帧就绪后同帧瞬切，零黑帧零重影 */
       #agy-gemini-pet-root .agp-slot {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         opacity: 0;
-        z-index: 1;
-        transition: opacity 110ms ease-out;
+        visibility: hidden;
         pointer-events: none;
-      }
-      #agy-gemini-pet-root .agp-slot.is-under {
-        opacity: 1;
-        z-index: 1;
-        transition: none;
       }
       #agy-gemini-pet-root .agp-slot.is-front {
         opacity: 1;
-        z-index: 2;
+        visibility: visible;
       }
       #agy-gemini-pet-root .agp-media {
         position: absolute;
@@ -2517,9 +2511,6 @@
 
     const curSlot = slotEls[activeSlot];
     if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
-      clearTimeout(curSlot.hideTimer);
-      curSlot.hideTimer = null;
-      curSlot.wrap.classList.remove('is-under');
       curSlot.img.classList.remove('is-active');
       curSlot.video.classList.add('is-active');
       bindSlotPlaybackGuards(curSlot, swapSeq, shouldLoop, plan.actionId);
@@ -2539,32 +2530,18 @@
 
     const commitSwap = () => {
       if (disposed || swapSeq !== mediaSwapSeq) return;
-      clearTimeout(nextSlot.hideTimer);
-      nextSlot.hideTimer = null;
       if (webmRel) {
         syncVideoAspect(nextSlot.video);
         bindSlotPlaybackGuards(nextSlot, swapSeq, shouldLoop, plan.actionId);
       }
+      nextSlot.wrap.classList.add('is-front');
       if (prevSlot && prevSlot !== nextSlot) {
-        clearTimeout(prevSlot.hideTimer);
-        prevSlot.hideTimer = null;
-        prevSlot.wrap.classList.add('is-under');
         prevSlot.wrap.classList.remove('is-front');
         if (prevSlot.video) {
           prevSlot.video.ontimeupdate = null;
           prevSlot.video.onended = null;
+          try { prevSlot.video.pause(); } catch {}
         }
-      }
-      nextSlot.wrap.classList.remove('is-under');
-      nextSlot.wrap.classList.add('is-front');
-      if (prevSlot && prevSlot !== nextSlot) {
-        prevSlot.hideTimer = setTimeout(() => {
-          prevSlot.hideTimer = null;
-          if (prevSlot && !prevSlot.wrap.classList.contains('is-front')) {
-            prevSlot.wrap.classList.remove('is-under');
-            try { prevSlot.video.pause(); } catch {}
-          }
-        }, 130);
       }
       activeSlot = nextIdx;
     };
@@ -3324,23 +3301,14 @@
         if (vy === 0 && Math.abs(vx) < 28) {
           vx = 0;
           isFalling = false;
+          wasThrownAirborne = false;
+          squashX = 1.12;
+          squashY = 0.9;
           prefs.positionMode = 'free';
           prefs.rx = x / Math.max(1, window.innerWidth);
           prefs.ry = y / Math.max(1, window.innerHeight);
           savePrefs();
-          if (wasThrownAirborne) {
-            wasThrownAirborne = false;
-            const reactId = Math.random() < 0.5 && hasActionWebm('act_startled')
-              ? 'act_startled'
-              : (hasActionWebm('click_tsundere') ? 'click_tsundere' : 'idle');
-            if (reactId !== 'idle') {
-              playAction(reactId, { manual: true, bubbleText: reactId === 'act_startled' ? t('突然飞起来吓了一跳', 'Whoa, that landing startled me') : t('不要随便把人丢出去', 'Hey, careful tossing me around') });
-            } else {
-              syncVisualMedia();
-            }
-          } else {
-            syncVisualMedia();
-          }
+          syncVisualMedia();
         }
       }
     }

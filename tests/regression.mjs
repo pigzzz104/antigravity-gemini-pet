@@ -781,7 +781,7 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('data-agp-opt="vol" min="0"'), '音效音量滑块最低值应为 0');
     assert.ok(widgetSrc.includes('data-agp-opt="todo-time"'), '倒计时待办应使用原生 HH:MM:SS 时间组件');
     assert.ok(widgetSrc.includes('step="1"'), '倒计时时间组件应支持秒级步进');
-    assert.ok(widgetSrc.includes('.agp-slot.is-under'), '不同动作切换应使用底层保实盖顶切换避免透底闪烁');
+    assert.ok(widgetSrc.includes('visibility: visible'), '双槽切换应在首帧就绪后 0ms 原子切换避免淡化重影');
     assert.ok(widgetSrc.includes('LOOPING_ACTIONS'), '应区分循环动画与单次自然收尾动画');
     assert.ok(widgetSrc.includes('onStageHoverEnter'), '应支持鼠标悬停微弹轻浮与停留互动');
     assert.ok(widgetSrc.includes('handleHeadPet'), '应支持头顶悬停抚摸交互');
