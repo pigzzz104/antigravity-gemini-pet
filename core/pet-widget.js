@@ -4913,7 +4913,9 @@
       sleeping = false;
       roamMode = 'idle';
       setStatusPill(t('待确认', 'Wait'), true);
-      playAction('wait', { durationMs: 4800 });
+      if (Date.now() >= manualOverrideUntil) {
+        playAction('wait', { durationMs: 4800 });
+      }
       wasDomGenerating = true;
       return;
     }
@@ -4947,10 +4949,11 @@
       wasDomGenerating = false;
       workState = 'idle';
       setStatusPill('', false);
-      if (wasActive) {
+      if (wasActive && Date.now() >= manualOverrideUntil) {
         playAction('happy', { durationMs: 2800 });
         scheduleIdleUsageSync();
       } else {
+        if (wasActive) scheduleIdleUsageSync();
         syncVisualMedia();
       }
     }
@@ -4974,7 +4977,9 @@
         wasDomGenerating = false;
         workState = 'idle';
         setStatusPill('', false);
-        playAction('happy', { durationMs: 3200 });
+        if (Date.now() >= manualOverrideUntil) {
+          playAction('happy', { durationMs: 3200 });
+        }
         scheduleIdleUsageSync();
       } else if (phase === 'error' || phase === 'abort') {
         relayStreamState = 'idle';
@@ -5003,7 +5008,9 @@
         wasDomGenerating = false;
         workState = 'idle';
         setStatusPill('', false);
-        playAction('happy', { durationMs: 3200 });
+        if (Date.now() >= manualOverrideUntil) {
+          playAction('happy', { durationMs: 3200 });
+        }
       } else if (type === 'quota_recovered') {
         playAction('eat_token', { bubbleText: t('配额已恢复充足', 'Quota recovered'), durationMs: 4200, forceBubble: true });
       }
@@ -5245,7 +5252,6 @@
           menuOpen ||
           prefs.dndMode ||
           sleeping ||
-          workState !== 'idle' ||
           roamMode !== 'idle' ||
           (overrideAction && tNow < overrideUntil) ||
           tNow - lastHoverGreetAt < 12000
@@ -5257,7 +5263,7 @@
         const avail = pool.filter((id) => hasActionWebm(id));
         if (avail.length) {
           const picked = avail[Math.floor(Math.random() * avail.length)];
-          playAction(picked, { durationMs: 2800, bubbleText: '', silentSound: true });
+          playAction(picked, { durationMs: 2800, manual: true, bubbleText: '', silentSound: true });
         }
       }, 650);
     };
@@ -5319,7 +5325,7 @@
       if (sleeping && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) >= 6) {
         wakeFromNap();
       }
-      if (menuOpen || prefs.dndMode || sleeping || workState !== 'idle') {
+      if (menuOpen || prefs.dndMode || sleeping) {
         if (hoverTiltTarget !== 0 || hoverShiftXTarget !== 0 || hoverFacing !== 1) {
           hoverTiltTarget = 0;
           hoverShiftXTarget = 0;
