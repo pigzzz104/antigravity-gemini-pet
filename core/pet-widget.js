@@ -880,11 +880,13 @@
           sounds: data.assets.sounds || {},
         };
         assetsReady = Object.keys(assetManifest.sprites).length > 0 || Object.keys(assetManifest.webm).length > 0;
-        // 优先预热待机、拖拽与高频工作态 720p WebM
+        // 优先预热待机、拖拽、落地反应与高频工作态 720p WebM
         const warmup = [
           assetManifest.sprites.idle,
           assetManifest.webm.idle,
           assetManifest.webm.drag,
+          assetManifest.webm.act_startled,
+          assetManifest.webm.click_tsundere,
           assetManifest.webm.work_think,
           assetManifest.webm.work_tool,
         ].filter(Boolean);
@@ -3301,14 +3303,30 @@
         if (vy === 0 && Math.abs(vx) < 28) {
           vx = 0;
           isFalling = false;
-          wasThrownAirborne = false;
           squashX = 1.12;
           squashY = 0.9;
           prefs.positionMode = 'free';
           prefs.rx = x / Math.max(1, window.innerWidth);
           prefs.ry = y / Math.max(1, window.innerHeight);
           savePrefs();
-          syncVisualMedia();
+          if (wasThrownAirborne) {
+            wasThrownAirborne = false;
+            const reactId = Math.random() < 0.5 && hasActionWebm('act_startled')
+              ? 'act_startled'
+              : (hasActionWebm('click_tsundere') ? 'click_tsundere' : 'idle');
+            if (reactId !== 'idle') {
+              playAction(reactId, {
+                manual: true,
+                bubbleText: reactId === 'act_startled'
+                  ? t('突然飞起来吓了一跳', 'Whoa, that landing startled me')
+                  : t('不要随便把人丢出去', 'Hey, careful tossing me around'),
+              });
+            } else {
+              syncVisualMedia();
+            }
+          } else {
+            syncVisualMedia();
+          }
         }
       }
     }
