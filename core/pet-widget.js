@@ -1414,17 +1414,26 @@
           drop-shadow(0 0 8px rgba(186, 152, 255, 0.24));
       }
 
-      /* dsh-pet A/B 双缓冲切换层：平滑淡入淡出 0 闪烁 */
+      /* A/B 双缓冲盖顶切换层：底层保持不透明，上层快速覆盖避免透底闪烁 */
       #agy-gemini-pet-root .agp-slot {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         opacity: 0;
-        transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1);
+        z-index: 1;
+        transition: opacity 110ms ease-out;
         pointer-events: none;
       }
-      #agy-gemini-pet-root .agp-slot.is-front { opacity: 1; }
+      #agy-gemini-pet-root .agp-slot.is-under {
+        opacity: 1;
+        z-index: 1;
+        transition: none;
+      }
+      #agy-gemini-pet-root .agp-slot.is-front {
+        opacity: 1;
+        z-index: 2;
+      }
       #agy-gemini-pet-root .agp-media {
         position: absolute;
         inset: 0;
@@ -2474,43 +2483,36 @@
       }
     };
 
-    const bindSlotPlaybackGuards = (slot, slotBlobUrl, slotSeq, loopMode, actionId) => {
+    const bindSlotPlaybackGuards = (slot, slotSeq, loopMode, actionId) => {
       if (!slot?.video) return;
       const vid = slot.video;
-      vid.loop = false;
+      vid.loop = !!loopMode;
       vid.ontimeupdate = null;
       vid.onended = null;
-      let loopTriggered = false;
-
-      const triggerCrossfadeLoop = () => {
-        if (loopTriggered || disposed || slotSeq !== mediaSwapSeq) return;
-        loopTriggered = true;
-        if (actionId === 'idle' && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !prefs.dndMode) {
-          idleLoopCycles += 1;
-          if (idleLoopCycles >= 2 && Math.random() < 0.45) {
-            idleLoopCycles = 0;
-            const subtlePool = SUBTLE_IDLE_VARIATIONS.filter((id) => hasActionWebm(id) && !recentRandomIds.includes(id));
-            if (subtlePool.length) {
-              const nextSubtle = subtlePool[Math.floor(Math.random() * subtlePool.length)];
-              recentRandomIds.push(nextSubtle);
-              if (recentRandomIds.length > 6) recentRandomIds.shift();
-              playAction(nextSubtle, { bubbleText: '', silentSound: true });
-              return;
-            }
-          }
-        }
-        crossfadeLoopCurrentVideo(slotBlobUrl, actionId);
-      };
 
       if (loopMode) {
+        let lastTime = 0;
         vid.ontimeupdate = () => {
-          if (loopTriggered || disposed || slotSeq !== mediaSwapSeq) return;
-          const dur = vid.duration;
-          if (Number.isFinite(dur) && dur > 1.2 && (dur - vid.currentTime) <= 0.38) {
-            triggerCrossfadeLoop();
+          if (disposed || slotSeq !== mediaSwapSeq) return;
+          const cur = vid.currentTime || 0;
+          // 检测到原生循环自然回绕一圈，按节奏穿插轻量待机微动作
+          if (lastTime > 2.5 && cur < 0.8) {
+            if (actionId === 'idle' && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !prefs.dndMode) {
+              idleLoopCycles += 1;
+              if (idleLoopCycles >= 2 && Math.random() < 0.45) {
+                idleLoopCycles = 0;
+                const subtlePool = SUBTLE_IDLE_VARIATIONS.filter((id) => hasActionWebm(id) && !recentRandomIds.includes(id));
+                if (subtlePool.length) {
+                  const nextSubtle = subtlePool[Math.floor(Math.random() * subtlePool.length)];
+                  recentRandomIds.push(nextSubtle);
+                  if (recentRandomIds.length > 6) recentRandomIds.shift();
+                  playAction(nextSubtle, { bubbleText: '', silentSound: true });
+                }
+              }
+            }
           }
+          lastTime = cur;
         };
-        vid.onended = () => triggerCrossfadeLoop();
       } else {
         vid.onended = () => {
           if (disposed || slotSeq !== mediaSwapSeq) return;
@@ -2528,7 +2530,7 @@
     if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
       curSlot.img.classList.remove('is-active');
       curSlot.video.classList.add('is-active');
-      bindSlotPlaybackGuards(curSlot, blobUrl, swapSeq, shouldLoop, plan.actionId);
+      bindSlotPlaybackGuards(curSlot, swapSeq, shouldLoop, plan.actionId);
       try { curSlot.video.currentTime = 0; } catch {}
       curSlot.video.play().catch(() => {});
       return;
@@ -2543,20 +2545,25 @@
       if (disposed || swapSeq !== mediaSwapSeq) return;
       if (webmRel) {
         syncVideoAspect(nextSlot.video);
-        bindSlotPlaybackGuards(nextSlot, blobUrl, swapSeq, shouldLoop, plan.actionId);
+        bindSlotPlaybackGuards(nextSlot, swapSeq, shouldLoop, plan.actionId);
       }
-      nextSlot.wrap.classList.add('is-front');
       if (prevSlot && prevSlot !== nextSlot) {
+        prevSlot.wrap.classList.add('is-under');
         prevSlot.wrap.classList.remove('is-front');
         if (prevSlot.video) {
           prevSlot.video.ontimeupdate = null;
           prevSlot.video.onended = null;
         }
+      }
+      nextSlot.wrap.classList.remove('is-under');
+      nextSlot.wrap.classList.add('is-front');
+      if (prevSlot && prevSlot !== nextSlot) {
         setTimeout(() => {
           if (prevSlot && !prevSlot.wrap.classList.contains('is-front')) {
+            prevSlot.wrap.classList.remove('is-under');
             try { prevSlot.video.pause(); } catch {}
           }
-        }, 310);
+        }, 130);
       }
       activeSlot = nextIdx;
     };
@@ -2564,7 +2571,7 @@
     if (webmRel) {
       nextSlot.img.classList.remove('is-active');
       nextSlot.video.classList.add('is-active');
-      nextSlot.video.loop = false;
+      nextSlot.video.loop = !!shouldLoop;
       nextSlot.video.muted = true;
       nextSlot.video.playsInline = true;
       nextSlot.video.oncanplay = null;
@@ -2599,91 +2606,6 @@
       } else {
         commitSwap();
       }
-    }
-  }
-
-  function crossfadeLoopCurrentVideo(blobUrl, actionId) {
-    if (disposed || !blobUrl || !slotEls.length) return;
-    const nextIdx = activeSlot === 0 ? 1 : 0;
-    const nextSlot = slotEls[nextIdx];
-    const prevSlot = slotEls[activeSlot];
-    if (!nextSlot?.video || !prevSlot) return;
-
-    const swapSeq = ++mediaSwapSeq;
-    nextSlot.img.classList.remove('is-active');
-    nextSlot.video.classList.add('is-active');
-    nextSlot.video.loop = false;
-    nextSlot.video.muted = true;
-    nextSlot.video.playsInline = true;
-    nextSlot.video.oncanplay = null;
-    nextSlot.video.onloadeddata = null;
-
-    const finishSwap = () => {
-      if (disposed || swapSeq !== mediaSwapSeq) return;
-      const vw = nextSlot.video.videoWidth || 0;
-      const vh = nextSlot.video.videoHeight || 0;
-      if (vw > 0 && vh > 0) nextSlot.video.classList.toggle('is-wide-16x9', vw > vh * 1.3);
-      nextSlot.wrap.classList.add('is-front');
-      prevSlot.wrap.classList.remove('is-front');
-      if (prevSlot.video) {
-        prevSlot.video.ontimeupdate = null;
-        prevSlot.video.onended = null;
-      }
-      setTimeout(() => {
-        if (prevSlot && !prevSlot.wrap.classList.contains('is-front')) {
-          try { prevSlot.video.pause(); } catch {}
-        }
-      }, 310);
-      activeSlot = nextIdx;
-
-      let nextLoopTriggered = false;
-      const rearm = () => {
-        if (nextLoopTriggered || disposed || swapSeq !== mediaSwapSeq) return;
-        nextLoopTriggered = true;
-        if (actionId === 'idle' && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !prefs.dndMode) {
-          idleLoopCycles += 1;
-          if (idleLoopCycles >= 2 && Math.random() < 0.45) {
-            idleLoopCycles = 0;
-            const subtlePool = SUBTLE_IDLE_VARIATIONS.filter((id) => hasActionWebm(id) && !recentRandomIds.includes(id));
-            if (subtlePool.length) {
-              const nextSubtle = subtlePool[Math.floor(Math.random() * subtlePool.length)];
-              recentRandomIds.push(nextSubtle);
-              if (recentRandomIds.length > 6) recentRandomIds.shift();
-              playAction(nextSubtle, { bubbleText: '', silentSound: true });
-              return;
-            }
-          }
-        }
-        crossfadeLoopCurrentVideo(blobUrl, actionId);
-      };
-      nextSlot.video.ontimeupdate = () => {
-        if (nextLoopTriggered || disposed || swapSeq !== mediaSwapSeq) return;
-        const dur = nextSlot.video.duration;
-        if (Number.isFinite(dur) && dur > 1.2 && (dur - nextSlot.video.currentTime) <= 0.38) {
-          rearm();
-        }
-      };
-      nextSlot.video.onended = rearm;
-    };
-
-    const runPlay = () => {
-      if (disposed || swapSeq !== mediaSwapSeq) return;
-      nextSlot.video.oncanplay = null;
-      nextSlot.video.onloadeddata = null;
-      try { nextSlot.video.currentTime = 0; } catch {}
-      nextSlot.video.play().then(finishSwap).catch(finishSwap);
-    };
-
-    if (nextSlot.video.src !== blobUrl) {
-      nextSlot.video.onloadeddata = runPlay;
-      nextSlot.video.oncanplay = runPlay;
-      nextSlot.video.src = blobUrl;
-      nextSlot.video.load();
-    } else if (nextSlot.video.readyState >= 2) {
-      runPlay();
-    } else {
-      nextSlot.video.onloadeddata = runPlay;
-      nextSlot.video.oncanplay = runPlay;
     }
   }
 
