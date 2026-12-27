@@ -24,7 +24,7 @@
   const MAX_THROW_SPEED = 2400;
   const GRAVITY = 1550;
   const RESTITUTION = 0.56;
-  const GROUND_FRICTION = 0.92;
+  const GROUND_FRICTION = 0.84;
   const MAX_STEP_DT = 0.05;
   const FEET_RATIO = 490 / 512; // 全部 512x512 立绘统一鞋底基线 y=490
 
@@ -440,22 +440,6 @@
     'act_nap', 'move_step', 'move_crab', 'move_run',
   ]);
   const SUBTLE_IDLE_VARIATIONS = ['turn', 'act_tail_pat', 'act_hum', 'act_stretch', 'act_mirror'];
-  const SHORT_ACTION_MS = Object.freeze({
-    click_happy: 3400,
-    click_shy: 3400,
-    click_tickle: 3400,
-    click_tsundere: 3600,
-    click_wave: 3200,
-    act_doze_wake: 3200,
-    act_startled: 3300,
-    act_yawn: 4400,
-    turn: 4000,
-    act_tail_pat: 4400,
-    act_hum: 4600,
-    act_stretch: 4600,
-    act_mirror: 4600,
-    act_note: 4200,
-  });
 
   let activeSlot = 0; // A/B 双缓冲槽位 0 | 1
   let shownMediaKey = '';
@@ -896,10 +880,11 @@
           sounds: data.assets.sounds || {},
         };
         assetsReady = Object.keys(assetManifest.sprites).length > 0 || Object.keys(assetManifest.webm).length > 0;
-        // 优先预热待机与高频工作态 720p WebM
+        // 优先预热待机、拖拽与高频工作态 720p WebM
         const warmup = [
           assetManifest.sprites.idle,
           assetManifest.webm.idle,
+          assetManifest.webm.drag,
           assetManifest.webm.work_think,
           assetManifest.webm.work_tool,
         ].filter(Boolean);
@@ -2416,11 +2401,10 @@
   function resolveVisualAction() {
     const now = Date.now();
     let desired = 'idle';
-    if (sleeping) desired = resolveActionId('act_nap');
+    if (isDragging || isFalling) desired = 'drag';
+    else if (sleeping) desired = resolveActionId('act_nap');
     else if (overrideAction && now < overrideUntil) desired = resolveActionId(overrideAction);
-    else if (isDragging) desired = 'drag';
     else if (workState !== 'idle') desired = resolveActionId(workState);
-    else if (isFalling && Math.abs(vy) > 130) desired = 'drag';
     else if (roamMode === 'walk') desired = resolveActionId(roamActionId);
     else desired = 'idle';
 
@@ -2533,11 +2517,18 @@
 
     const curSlot = slotEls[activeSlot];
     if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
+      clearTimeout(curSlot.hideTimer);
+      curSlot.hideTimer = null;
+      curSlot.wrap.classList.remove('is-under');
       curSlot.img.classList.remove('is-active');
       curSlot.video.classList.add('is-active');
       bindSlotPlaybackGuards(curSlot, swapSeq, shouldLoop, plan.actionId);
-      try { curSlot.video.currentTime = 0; } catch {}
-      curSlot.video.play().catch(() => {});
+      if (force) {
+        try { curSlot.video.currentTime = 0; } catch {}
+      }
+      if (curSlot.video.paused || force) {
+        curSlot.video.play().catch(() => {});
+      }
       return;
     }
 
@@ -2548,11 +2539,15 @@
 
     const commitSwap = () => {
       if (disposed || swapSeq !== mediaSwapSeq) return;
+      clearTimeout(nextSlot.hideTimer);
+      nextSlot.hideTimer = null;
       if (webmRel) {
         syncVideoAspect(nextSlot.video);
         bindSlotPlaybackGuards(nextSlot, swapSeq, shouldLoop, plan.actionId);
       }
       if (prevSlot && prevSlot !== nextSlot) {
+        clearTimeout(prevSlot.hideTimer);
+        prevSlot.hideTimer = null;
         prevSlot.wrap.classList.add('is-under');
         prevSlot.wrap.classList.remove('is-front');
         if (prevSlot.video) {
@@ -2563,7 +2558,8 @@
       nextSlot.wrap.classList.remove('is-under');
       nextSlot.wrap.classList.add('is-front');
       if (prevSlot && prevSlot !== nextSlot) {
-        setTimeout(() => {
+        prevSlot.hideTimer = setTimeout(() => {
+          prevSlot.hideTimer = null;
           if (prevSlot && !prevSlot.wrap.classList.contains('is-front')) {
             prevSlot.wrap.classList.remove('is-under');
             try { prevSlot.video.pause(); } catch {}
@@ -3325,7 +3321,7 @@
           vy = 0;
         }
         vx *= Math.pow(GROUND_FRICTION, dt * 60);
-        if (vy === 0 && Math.abs(vx) < 16) {
+        if (vy === 0 && Math.abs(vx) < 28) {
           vx = 0;
           isFalling = false;
           prefs.positionMode = 'free';
@@ -3338,7 +3334,7 @@
               ? 'act_startled'
               : (hasActionWebm('click_tsundere') ? 'click_tsundere' : 'idle');
             if (reactId !== 'idle') {
-              playAction(reactId, { durationMs: 3400, bubbleText: reactId === 'act_startled' ? t('突然飞起来吓了一跳', 'Whoa, that landing startled me') : t('不要随便把人丢出去', 'Hey, careful tossing me around') });
+              playAction(reactId, { manual: true, bubbleText: reactId === 'act_startled' ? t('突然飞起来吓了一跳', 'Whoa, that landing startled me') : t('不要随便把人丢出去', 'Hey, careful tossing me around') });
             } else {
               syncVisualMedia();
             }
@@ -3427,8 +3423,7 @@
     if (disposed) return false;
     const id = resolveActionId(actionId);
     const act = ACTIONS[id] || ACTIONS.idle;
-    const defaultMs = SHORT_ACTION_MS[id] || act.durationMs || 7900;
-    const durationMs = Number(opts.durationMs) || defaultMs;
+    const durationMs = Number(opts.durationMs) || act.durationMs || 7900;
     const isManual = !!opts.manual;
 
     if (id === 'act_nap') {
@@ -3496,7 +3491,7 @@
     lastUserActivityAt = Date.now();
     setStatusPill('', false);
     if (hasActionWebm('act_doze_wake')) {
-      playAction('act_doze_wake', { durationMs: 3200, bubbleText: '', silentSound: true });
+      playAction('act_doze_wake', { manual: true, bubbleText: '', silentSound: true });
     } else {
       syncVisualMedia();
     }
@@ -3522,7 +3517,7 @@
     const chosen = Math.random() < 0.65 && hasActionWebm('click_happy')
       ? 'click_happy'
       : (hasActionWebm('click_shy') ? 'click_shy' : 'click_happy');
-    playAction(chosen, { durationMs: 3200, manual: true });
+    playAction(chosen, { manual: true });
     spawnParticles(['+', '*'], 4);
     refreshAllControlPanels();
   }
@@ -5263,7 +5258,7 @@
         const avail = pool.filter((id) => hasActionWebm(id));
         if (avail.length) {
           const picked = avail[Math.floor(Math.random() * avail.length)];
-          playAction(picked, { durationMs: 2800, manual: true, bubbleText: '', silentSound: true });
+          playAction(picked, { manual: true, bubbleText: '', silentSound: true });
         }
       }, 650);
     };
@@ -5384,7 +5379,7 @@
           ? 'act_note'
           : (hasActionWebm('turn') ? 'turn' : null);
         if (typingAct) {
-          playAction(typingAct, { durationMs: 4000, bubbleText: '', silentSound: true });
+          playAction(typingAct, { bubbleText: '', silentSound: true });
         }
       }
     };
@@ -5397,6 +5392,9 @@
       const ny = e.clientY - dragOffsetY;
       if (!pointerMoved && Math.hypot(nx - x, ny - y) > 5) {
         pointerMoved = true;
+        overrideAction = null;
+        overrideUntil = 0;
+        manualOverrideUntil = 0;
         if (sleeping) {
           sleeping = false;
           setStatusPill('', false);
@@ -5585,7 +5583,8 @@
       }
       // 静帧自然眨眼刷新与自然作息
       const pageReady = syncPageReadyVisibility();
-      if (!sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging) {
+      const needsSpriteBlink = !prefs.useWebm || !assetManifest.webm.idle;
+      if (needsSpriteBlink && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !isFalling) {
         syncVisualMedia();
       }
       if (workState !== 'idle' || isDragging || isFalling) {
@@ -5612,7 +5611,7 @@
           playAction('act_nap', { enterSleep: true, bubbleText: '', silentSound: true });
         } else if (!yawnedInIdle && idleMs >= yawnAtMs && hasActionWebm('act_yawn')) {
           yawnedInIdle = true;
-          playAction('act_yawn', { durationMs: 4400, bubbleText: '', silentSound: true });
+          playAction('act_yawn', { bubbleText: '', silentSound: true });
         }
       }
       // 按用户自定义随机池调度自主小动作
@@ -5738,6 +5737,10 @@
       try { cleanups.pop()?.(); } catch {}
     }
     for (const s of slotEls) {
+      if (s?.hideTimer) {
+        clearTimeout(s.hideTimer);
+        s.hideTimer = null;
+      }
       if (s?.video) {
         s.video.ontimeupdate = null;
         s.video.onended = null;
