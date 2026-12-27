@@ -783,6 +783,9 @@ with zipfile.ZipFile(sys.argv[1], 'w') as zf:
     assert.ok(widgetSrc.includes('step="1"'), '倒计时时间组件应支持秒级步进');
     assert.ok(widgetSrc.includes('visibility: visible'), '双槽切换应在首帧就绪后 0ms 原子切换避免淡化重影');
     assert.ok(widgetSrc.includes('LOOPING_ACTIONS'), '应区分循环动画与单次自然收尾动画');
+    assert.ok(widgetSrc.includes('WORK_LOOP_ACTIONS'), '工作态动画集合应包含写代码与记录动作并播完换挡');
+    assert.ok(widgetSrc.includes('deferIfWorkPlaying'), '工作态内部切换应等待当前工作动画播完再切换');
+    assert.ok(widgetSrc.includes('bubbleDurationMs'), '气泡时长应与动画完整播放时长解耦');
     assert.ok(widgetSrc.includes('onStageHoverEnter'), '应支持鼠标悬停微弹轻浮与停留互动');
     assert.ok(widgetSrc.includes('handleHeadPet'), '应支持头顶悬停抚摸交互');
     assert.ok(widgetSrc.includes('wakeFromNap'), '应支持休眠打盹与活动惊醒闭环');

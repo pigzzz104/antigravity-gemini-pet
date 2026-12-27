@@ -435,9 +435,12 @@
   try {
     usageDailyReportState.lastReportedDate = localStorage.getItem(DAILY_REPORT_STORAGE_KEY) || '';
   } catch {}
+  const WORK_LOOP_ACTIONS = new Set([
+    'work_think', 'work_tool', 'work_result', 'work_wait', 'act_code', 'act_note',
+  ]);
   const LOOPING_ACTIONS = new Set([
     'idle', 'drag', 'work_think', 'work_tool', 'work_result', 'work_wait',
-    'act_nap', 'move_step', 'move_crab', 'move_run',
+    'act_code', 'act_note', 'act_nap', 'move_step', 'move_crab', 'move_run',
   ]);
   const SUBTLE_IDLE_VARIATIONS = ['turn', 'act_tail_pat', 'act_hum', 'act_stretch', 'act_mirror'];
 
@@ -445,6 +448,7 @@
   let shownMediaKey = '';
   let mediaSwapSeq = 0;
   let manualOverrideUntil = 0;
+  let workIdlePendingSince = 0;
   let hoverTilt = 0;
   let hoverTiltTarget = 0;
   let hoverShiftX = 0;
@@ -2423,9 +2427,22 @@
     };
   }
 
-  async function syncVisualMedia(force = false) {
+  async function syncVisualMedia(force = false, opts = {}) {
     if (disposed || !rootEl || !visualEl) return;
     const plan = resolveVisualAction();
+    if (!force && opts.deferIfWorkPlaying && !isDragging && !isFalling && !sleeping && !overrideAction) {
+      const frontSlot = slotEls[activeSlot];
+      const frontVid = frontSlot?.video;
+      const playingWork =
+        WORK_LOOP_ACTIONS.has(currentAction) &&
+        plan.actionId !== currentAction &&
+        frontVid &&
+        frontVid.classList.contains('is-active') &&
+        !frontVid.paused &&
+        !frontVid.ended &&
+        frontVid.readyState >= 2;
+      if (playingWork) return;
+    }
     currentAction = plan.actionId;
 
     const actDef = ACTIONS[plan.actionId] || ACTIONS.idle;
@@ -2457,7 +2474,8 @@
     const blobUrl = await fetchAssetBlobUrl(mediaRel);
     if (disposed || !blobUrl || swapSeq !== mediaSwapSeq) return;
 
-    const shouldLoop = LOOPING_ACTIONS.has(plan.actionId) && (!overrideAction || plan.actionId === 'act_nap');
+    const isWorkDriven = workState !== 'idle' && !overrideAction && WORK_LOOP_ACTIONS.has(plan.actionId);
+    const shouldLoop = LOOPING_ACTIONS.has(plan.actionId) && (!overrideAction || plan.actionId === 'act_nap') && !isWorkDriven;
 
     const syncVideoAspect = (video) => {
       if (!video) return;
@@ -2468,19 +2486,29 @@
       }
     };
 
-    const bindSlotPlaybackGuards = (slot, slotSeq, loopMode, actionId) => {
+    const bindSlotPlaybackGuards = (slot, slotSeq, loopMode, actionId, workDriven = false) => {
       if (!slot?.video) return;
       const vid = slot.video;
       vid.loop = !!loopMode;
       vid.ontimeupdate = null;
       vid.onended = null;
 
-      if (loopMode) {
+      if (workDriven) {
+        vid.onended = () => {
+          if (disposed || slotSeq !== mediaSwapSeq) return;
+          const nextPlan = resolveVisualAction();
+          if (nextPlan.actionId === actionId && nextPlan.preferWebm) {
+            try { vid.currentTime = 0; } catch {}
+            vid.play().catch(() => {});
+          } else {
+            syncVisualMedia(true);
+          }
+        };
+      } else if (loopMode) {
         let lastTime = 0;
         vid.ontimeupdate = () => {
           if (disposed || slotSeq !== mediaSwapSeq) return;
           const cur = vid.currentTime || 0;
-          // 检测到原生循环自然回绕一圈，按节奏穿插轻量待机微动作
           if (lastTime > 2.5 && cur < 0.8) {
             if (actionId === 'idle' && !sleeping && !overrideAction && workState === 'idle' && roamMode === 'idle' && !isDragging && !prefs.dndMode) {
               idleLoopCycles += 1;
@@ -2515,7 +2543,7 @@
     if (webmRel && curSlot && curSlot.wrap.classList.contains('is-front') && curSlot.video.src === blobUrl) {
       curSlot.img.classList.remove('is-active');
       curSlot.video.classList.add('is-active');
-      bindSlotPlaybackGuards(curSlot, swapSeq, shouldLoop, plan.actionId);
+      bindSlotPlaybackGuards(curSlot, swapSeq, shouldLoop, plan.actionId, isWorkDriven);
       if (force) {
         try { curSlot.video.currentTime = 0; } catch {}
       }
@@ -2534,7 +2562,7 @@
       if (disposed || swapSeq !== mediaSwapSeq) return;
       if (webmRel) {
         syncVideoAspect(nextSlot.video);
-        bindSlotPlaybackGuards(nextSlot, swapSeq, shouldLoop, plan.actionId);
+        bindSlotPlaybackGuards(nextSlot, swapSeq, shouldLoop, plan.actionId, isWorkDriven);
       }
       nextSlot.wrap.classList.add('is-front');
       if (prevSlot && prevSlot !== nextSlot) {
@@ -3409,14 +3437,17 @@
     if (disposed) return false;
     const id = resolveActionId(actionId);
     const act = ACTIONS[id] || ACTIONS.idle;
-    const durationMs = Number(opts.durationMs) || act.durationMs || 7900;
+    const hasWebmClip = !!(prefs.useWebm && hasActionWebm(id));
+    const baseDurationMs = Number(opts.durationMs) || act.durationMs || 7900;
+    const playbackGuardMs = hasWebmClip ? Math.max(baseDurationMs, 9500) : baseDurationMs;
+    const bubbleDurationMs = Math.min(6200, Math.max(2400, Number(opts.bubbleDurationMs) || Number(opts.durationMs) || 4200));
     const isManual = !!opts.manual;
 
     if (id === 'act_nap') {
       sleeping = !!opts.enterSleep;
       roamMode = 'idle';
       overrideAction = sleeping ? null : id;
-      overrideUntil = sleeping ? 0 : (Date.now() + durationMs);
+      overrideUntil = sleeping ? 0 : (Date.now() + playbackGuardMs);
       if (isManual) manualOverrideUntil = overrideUntil;
       setStatusPill('Zzz', false);
     } else {
@@ -3427,7 +3458,7 @@
         if (!canGlideNow) {
           roamMode = 'idle';
           overrideAction = id;
-          overrideUntil = Date.now() + durationMs;
+          overrideUntil = Date.now() + playbackGuardMs;
           if (isManual) manualOverrideUntil = overrideUntil;
         } else {
           overrideAction = null;
@@ -3436,7 +3467,7 @@
           roamAnchorX = x;
           roamDir = x > window.innerWidth * 0.5 ? -1 : 1;
           facing = roamDir;
-          roamEndAt = Date.now() + durationMs;
+          roamEndAt = Date.now() + baseDurationMs;
           if (isManual) manualOverrideUntil = roamEndAt;
           ensureLoop();
         }
@@ -3447,7 +3478,7 @@
       } else {
         roamMode = 'idle';
         overrideAction = id;
-        overrideUntil = Date.now() + durationMs;
+        overrideUntil = Date.now() + playbackGuardMs;
         if (isManual) manualOverrideUntil = overrideUntil;
       }
     }
@@ -3461,7 +3492,7 @@
     if (act.sound && !opts.silentSound) playSound(act.sound);
     const msg = opts.bubbleText !== undefined ? opts.bubbleText : pickLine(id);
     if (msg) {
-      showBubble(msg, Math.min(6200, Math.max(2400, durationMs)), {
+      showBubble(msg, bubbleDurationMs, {
         isAlert: id === 'work_wait' || id === 'work_error' || !!opts.isAlert,
         force: !!opts.forceBubble,
       });
@@ -3809,7 +3840,7 @@
     if (msg) {
       playAction(evt.action || 'bal_normal', {
         bubbleText: msg,
-        durationMs: 6000,
+        bubbleDurationMs: 6000,
         isAlert,
         forceBubble: true,
       });
@@ -3833,7 +3864,7 @@
     const msg = bridgeApi.formatStatusBubble(norm, isZh(), Date.now());
     playAction(act, {
       bubbleText: msg,
-      durationMs: 6000,
+      bubbleDurationMs: 6000,
       isAlert: act === 'work_error' || act === 'bal_zero' || act === 'bal_empty',
       forceBubble: true,
     });
@@ -3863,7 +3894,7 @@
     const msg = bridgeApi.formatDailyReportBubble(norm.today, isZh());
     playAction('work_result', {
       bubbleText: msg,
-      durationMs: 6200,
+      bubbleDurationMs: 6200,
       forceBubble: true,
     });
     return norm.today;
@@ -3917,11 +3948,19 @@
       const prevWaiting = usageWaitingActive;
       usageWaitingActive = Boolean(norm.waiting.hasWaiting);
       if (usageWaitingActive && workState !== 'wait') {
+        workIdlePendingSince = 0;
         workState = 'wait';
         sleeping = false;
         roamMode = 'idle';
         setStatusPill(t('待确认', 'Wait'), true);
-        playAction('work_wait', { durationMs: 5200 });
+        if (Date.now() >= manualOverrideUntil) {
+          overrideAction = null;
+          overrideUntil = 0;
+          if (ACTIONS.work_wait?.sound) playSound(ACTIONS.work_wait.sound);
+          const waitMsg = pickLine('work_wait');
+          if (waitMsg) showBubble(waitMsg, 5200, { isAlert: true });
+          syncVisualMedia();
+        }
       } else if (prevWaiting && !usageWaitingActive && workState === 'wait') {
         syncLiveWorkState();
       }
@@ -3932,7 +3971,7 @@
           const kindText = norm.anomaly.primaryKind || 'error';
           playAction('work_error', {
             bubbleText: t(`检测到运行异常：${kindText}`, `Runtime anomaly: ${kindText}`),
-            durationMs: 5000,
+            bubbleDurationMs: 5000,
             isAlert: true,
           });
         }
@@ -4107,7 +4146,7 @@
         dirty = true;
         playAction('wait', {
           bubbleText: t(`待办到期：${item.text}`, `Todo due: ${item.text}`),
-          durationMs: 6000,
+          bubbleDurationMs: 6000,
           forceBubble: true,
         });
       }
@@ -4427,7 +4466,7 @@
           const id = el.dataset.todoDel;
           prefs.todos = (prefs.todos || []).filter((item) => item.id !== id);
           savePrefs();
-          playAction('work_success', { bubbleText: t('已完成待办', 'Todo completed'), durationMs: 3600 });
+          playAction('work_success', { bubbleText: t('已完成待办', 'Todo completed'), bubbleDurationMs: 3600 });
           rerender();
         });
       });
@@ -4886,22 +4925,30 @@
 
   function syncLiveWorkState() {
     if (disposed || !prefs.autoReact) return;
+    const now = Date.now();
     const nextState = detectLiveWorkState();
     const isNowActive = nextState !== 'idle';
 
     if (nextState === 'wait' && workState !== 'wait') {
+      workIdlePendingSince = 0;
       workState = 'wait';
       sleeping = false;
       roamMode = 'idle';
       setStatusPill(t('待确认', 'Wait'), true);
-      if (Date.now() >= manualOverrideUntil) {
-        playAction('wait', { durationMs: 4800 });
+      if (now >= manualOverrideUntil) {
+        overrideAction = null;
+        overrideUntil = 0;
+        if (ACTIONS.work_wait?.sound) playSound(ACTIONS.work_wait.sound);
+        const waitMsg = pickLine('work_wait');
+        if (waitMsg) showBubble(waitMsg, 4800, { isAlert: true });
+        syncVisualMedia();
       }
       wasDomGenerating = true;
       return;
     }
 
     if (isNowActive) {
+      workIdlePendingSince = 0;
       wasDomGenerating = true;
       clearPromptCacheAlarm();
       if (usageIdleSyncTimer) {
@@ -4909,10 +4956,11 @@
         usageIdleSyncTimer = null;
       }
       if (workState !== nextState) {
+        const prevWorkState = workState;
         workState = nextState;
         sleeping = false;
         roamMode = 'idle';
-        if (Date.now() >= manualOverrideUntil) overrideAction = null;
+        if (now >= manualOverrideUntil) overrideAction = null;
         const labelMap = {
           think: t('思考中', 'Thinking'),
           tool: t('工具中', 'Tools'),
@@ -4922,16 +4970,23 @@
           wait: t('待确认', 'Wait'),
         };
         setStatusPill(labelMap[nextState] || '', nextState === 'wait');
-        syncVisualMedia();
+        const deferSwitch = prevWorkState !== 'idle' && prevWorkState !== 'wait';
+        syncVisualMedia(false, { deferIfWorkPlaying: deferSwitch });
       }
     } else if (wasDomGenerating || workState !== 'idle') {
       if (usageWaitingActive) return;
+      if (!workIdlePendingSince) {
+        workIdlePendingSince = now;
+        return;
+      }
+      if (now - workIdlePendingSince < 900) return;
+      workIdlePendingSince = 0;
       const wasActive = workState !== 'idle';
       wasDomGenerating = false;
       workState = 'idle';
       setStatusPill('', false);
-      if (wasActive && Date.now() >= manualOverrideUntil) {
-        playAction('happy', { durationMs: 2800 });
+      if (wasActive && now >= manualOverrideUntil) {
+        playAction('happy', { bubbleDurationMs: 3600 });
         scheduleIdleUsageSync();
       } else {
         if (wasActive) scheduleIdleUsageSync();
@@ -4955,20 +5010,22 @@
       } else if (phase === 'done' || phase === 'complete') {
         relayStreamState = 'idle';
         relayStreamAt = 0;
+        workIdlePendingSince = 0;
         wasDomGenerating = false;
         workState = 'idle';
         setStatusPill('', false);
         if (Date.now() >= manualOverrideUntil) {
-          playAction('happy', { durationMs: 3200 });
+          playAction('happy', { bubbleDurationMs: 3600 });
         }
         scheduleIdleUsageSync();
       } else if (phase === 'error' || phase === 'abort') {
         relayStreamState = 'idle';
         relayStreamAt = 0;
+        workIdlePendingSince = 0;
         wasDomGenerating = false;
         workState = 'idle';
         setStatusPill('', false);
-        if (phase === 'error') playAction('alert', { durationMs: 3600 });
+        if (phase === 'error') playAction('alert', { bubbleDurationMs: 4000 });
         else syncVisualMedia();
       }
     };
@@ -4979,21 +5036,30 @@
       if (disposed || !prefs.autoReact) return;
       const type = String(ev?.detail?.type || '').toLowerCase();
       if (type === 'approval' || type === 'waiting') {
+        workIdlePendingSince = 0;
         workState = 'wait';
         setStatusPill(t('待确认', 'Wait'), true);
-        playAction('wait', { durationMs: 5200 });
+        if (Date.now() >= manualOverrideUntil) {
+          overrideAction = null;
+          overrideUntil = 0;
+          if (ACTIONS.work_wait?.sound) playSound(ACTIONS.work_wait.sound);
+          const waitMsg = pickLine('work_wait');
+          if (waitMsg) showBubble(waitMsg, 5200, { isAlert: true });
+          syncVisualMedia();
+        }
       } else if (type === 'error') {
-        playAction('alert', { durationMs: 4200 });
+        playAction('alert', { bubbleDurationMs: 4200 });
       } else if (type === 'completed') {
         relayStreamState = 'idle';
+        workIdlePendingSince = 0;
         wasDomGenerating = false;
         workState = 'idle';
         setStatusPill('', false);
         if (Date.now() >= manualOverrideUntil) {
-          playAction('happy', { durationMs: 3200 });
+          playAction('happy', { bubbleDurationMs: 3600 });
         }
       } else if (type === 'quota_recovered') {
-        playAction('eat_token', { bubbleText: t('配额已恢复充足', 'Quota recovered'), durationMs: 4200, forceBubble: true });
+        playAction('eat_token', { bubbleText: t('配额已恢复充足', 'Quota recovered'), bubbleDurationMs: 4200, forceBubble: true });
       }
     };
     window.addEventListener('agy-notifier-event', onNotifierEvent);
@@ -5233,6 +5299,7 @@
           menuOpen ||
           prefs.dndMode ||
           sleeping ||
+          workState !== 'idle' ||
           roamMode !== 'idle' ||
           (overrideAction && tNow < overrideUntil) ||
           tNow - lastHoverGreetAt < 12000
